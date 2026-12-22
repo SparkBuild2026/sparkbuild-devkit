@@ -1,0 +1,21 @@
+{
+  "format": "pocket.app",
+  "formatVersion": 2,
+  "app": {
+    "name": "Quick Notes",
+    "description": "Structured-data SparkBuild starter template using Pocket.data."
+  },
+  "runtime": {
+    "entry": "index.html",
+    "sdkVersion": 2,
+    "allowsPageZoom": false
+  },
+  "data": {
+    "schema": "data/schema.json",
+    "version": 1
+  },
+  "capabilities": {
+    "required": [],
+    "optional": []
+  }
+}

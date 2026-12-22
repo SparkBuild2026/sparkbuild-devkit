@@ -1,0 +1,46 @@
+# SparkBuild DevKit
+
+> Universal specification, Pocket SDK reference, and zero-dependency ZIP packager for building SparkBuild (iOS & Android) mini-apps with any AI agent.
+
+## Core Entrypoints
+- [README (Self-Onboarding Protocol)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/README.md): Capability-based setup and workflow for any AI agent.
+- [SKILL.md (Agent Skill Standard)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/SKILL.md): Standard Agent Skill manifest (repository root is directly installable as a Skill).
+- [AGENTS.md (Universal Agent Instructions)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/AGENTS.md): Concise, platform-agnostic rules and workflow for building SparkBuild mini-apps.
+- [Project Contract](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/project-contract.md): Authoritative manifest, data schema, HTML/CSS/JS, safe-area, and ZIP rules.
+- [Complete Single-File Reference (llms-full.txt)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/llms-full.txt): Combined AGENTS.md + Project Contract + all 29 Pocket SDK modules in one file.
+
+## Tooling & Assets
+- [sparkbuild_pack.py](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/scripts/sparkbuild_pack.py): Zero-dependency Python 3 validator, Lucide icon materializer, and strict ZIP packager.
+- [contract.json](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/assets/contract.json): Machine-readable SparkBuild v2 runtime contract.
+- [PocketLucideIcons-v0.525.0.json](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/assets/PocketLucideIcons-v0.525.0.json): Official Lucide v0.525.0 SVG catalog (ISC license).
+
+## Pocket SDK Modules
+- [activities](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/activities.md): Show a Live Activity on the Lock Screen and Dynamic Island with Pocket.activities. Use for ongoing timers or progress.
+- [ai](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/ai.md): Call the host's AI from a project with Pocket.ai.chat, including JSON output and image input. Use for summaries, quizzes, classification, extraction or recognizing photos.
+- [alarms](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/alarms.md): Real system alarms and countdown timers on iOS 26 or later with Pocket.alarms (AlarmKit). They ring in silent mode and when the App is closed, and show on the Lock Screen and Dynamic Island. Use for wake-up alarms, cooking/tea/workout timers and pomodoros.
+- [audio](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/audio.md): Record audio clips with Pocket.audio.record. Use for voice notes, recordings or sound journals.
+- [auth](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/auth.md): Verify the user with Face ID, Touch ID or passcode via Pocket.auth. Use to protect private screens or actions.
+- [calendar](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/calendar.md): Add an event through the system calendar editor with user confirmation. No calendar reading, editing or deletion.
+- [camera](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/camera.md): Take photos or record short videos with Pocket.camera. Use when the user captures new images or clips.
+- [contacts](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/contacts.md): Let the user pick contacts with the system picker via Pocket.contacts.pick. Use for invitations, sharing lists or address entries.
+- [data](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/data.md): Store structured business records with Pocket.data and a schema. Use when a project needs durable records, queries or transactions.
+- [files](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/files.md): Pick files and export text or binary files with Pocket.files. Use for import, export, backups or documents.
+- [haptics](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/haptics.md): Play haptic feedback with Pocket.haptics.play. Use to confirm taps, success or errors.
+- [icons](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/icons.md): Choose the project's library icon (Lucide icon and color) through set_goal.icon or project.icon. Use when creating a project or when the user asks to change its icon.
+- [lucide](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/lucide.md): Use the bundled Lucide SVG icons inside project pages. Use for buttons, navigation, list rows and empty states.
+- [media](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/media.md): Persist, list and reopen photos, audio, video and files with Pocket.media. Use whenever a project keeps captured or generated media.
+- [notify](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/notify.md): Schedule and cancel local notifications with Pocket.notify. Use for reminders that fire at a given time.
+- [ocr](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/ocr.md): Recognize text from document scans or images with Pocket.scan.text and Pocket.ocr.recognize. Use for receipts, notes or business cards.
+- [open](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/open.md): Open web pages, phone calls, SMS, email or Apple Maps from a project with Pocket.open or ordinary links. Use for contact buttons, "navigate here" and external references.
+- [photos](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/photos.md): Pick images from the photo library and save images back with Pocket.photos. Use when the user chooses existing photos.
+- [pocket-basics](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/pocket-basics.md): Shared rules for every Pocket SDK call: permissions, capability declarations, support queries and error codes. Loaded automatically with native skills.
+- [print](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/print.md): Print the current page with AirPrint via Pocket.print, or save it as a paginated A4 PDF with Pocket.files.exportPDF. Use for invoices, receipts, reports, worksheets and itineraries.
+- [reminders](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/reminders.md): Create, list, complete and remove system Reminders with Pocket.reminders. Use for to-do lists that appear in the Reminders app.
+- [scan](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/scan.md): Scan barcodes and QR codes with the camera via Pocket.scan.code. Use for inventory, tickets or links.
+- [screen](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/screen.md): Keep the screen from dimming with Pocket.screen.keepAwake while a recipe, workout, reading view or on-screen timer is active.
+- [share](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/share.md): Open the iOS share sheet with Pocket.share for text, links, saved photos or files. Use for "share with friends", "send to…", "save to Files" style buttons.
+- [speech](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/speech.md): Speech to text with Pocket.speech.transcribe: dictate live with the microphone or transcribe a saved recording. Use for voice notes, voice input, and searching by voice.
+- [translate](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/translate.md): Translate text on device with Pocket.translate (Apple Translation), with no AI service or network cost once languages are downloaded. Use for phrasebooks, vocabulary cards and translating user content.
+- [upgrade](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/upgrade.md): Adapt an existing work to the current Pocket runtime without changing its features, look or saved data. Use when the user asks to upgrade or repair a work, or the host reports compatibility issues.
+- [vision](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/vision.md): On-device image analysis with Pocket.vision: detect faces, classify image content, read barcodes/QR codes in photos, remove backgrounds (subject cut-out) and straighten photographed documents. Use for stickers, avatars, photo tagging, receipt/document capture and scanning codes from saved images.
+- [widgets](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/skills/widgets.md): Show project data on Home and Lock Screen widgets with Pocket.widgets. Use for glanceable metrics, progress, checklists or timers.

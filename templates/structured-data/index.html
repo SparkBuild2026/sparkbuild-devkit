@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quick Notes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Quick Notes</h1>
+        <p id="statusText" class="muted">Stored locally with Pocket.data</p>
+      </div>
+    </header>
+
+    <form id="noteForm" class="composer" autocomplete="off">
+      <input id="titleInput" type="text" placeholder="Add a quick note..." aria-label="Note title">
+      <button type="submit" class="btn-primary" aria-label="Add note">
+        <span class="icon icon-plus" aria-hidden="true"></span>
+        <span>Add</span>
+      </button>
+    </form>
+
+    <div id="errorBanner" class="banner" role="alert" hidden></div>
+
+    <ul id="noteList" class="list" aria-live="polite"></ul>
+    <p id="emptyState" class="empty" hidden>No notes yet. Add one above to get started.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

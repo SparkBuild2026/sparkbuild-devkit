@@ -1,0 +1,13 @@
+# pocket-basics
+
+Pocket is injected before project scripts. Use the SDK directly; do not implement or load it as a project file.
+- Permissions: the host persists app grants across normal closing/reopening and source edits; revocation or restoration from trash requires fresh authorization. Do not maintain duplicate camera/microphone grants with dialogs or localStorage. Call capture APIs only on user actions, not page entry. Listing/playing saved media requires no capture permission.
+- Native declarations: the host detects literal native use. List capabilities explicitly in `pocket.json` (`capabilities.required` or `capabilities.optional`), especially for computed/dynamic use. Declarations never grant permission. Mapping: recording microphone; photos camera; video camera+microphone; photo library photos; files files; notifications notify; calendar calendar; reminders reminders; widgets widgets; Live Activities liveActivities; biometrics biometrics; contacts contacts; AI requests ai; speech recognition speech (+microphone for live dictation); alarms and timers alarms; PDF export files. data, media, haptics, OCR, share, open, screen, print, translate, vision and support queries require no per-app capability grant.
+- Compatibility: SparkBuild supports iOS 18 and later; generated HTML, CSS and JavaScript must work in iOS 18 WebKit. Check support at runtime and keep the page usable when an optional feature is unavailable.
+- Support queries: const support = await Pocket.capabilities(). haptics, reminders, scanCode, scanText, ocr, widgets, liveActivities, biometrics, contacts, share, open, keepAwake, print, speech, translate, alarms and vision report current support. System alarms require iOS 26 or later; support.alarms is false on older systems. Calendar supports user-confirmed addition only. Support flags do not imply app/system authorization. Provide an in-page explanation or alternative if unavailable.
+
+## Errors
+
+Errors throw PocketError with code denied, cancelled, unavailable, invalid or tooLarge; data may also return validationFailed, conflict or quotaExceeded. On conflict reread and let the user act; do not blindly replay. Explain errors in the page, without alert. Do not use getUserMedia, MediaRecorder, navigator.geolocation or browser Notification. Do not call unneeded capabilities.
+
+HealthKit, motion/fitness, location and browser motion/orientation access are unavailable in this host. Do not generate code that reads them. Use explicit manual input when relevant. Calendar only adds through a user-confirmed system editor. AI use requires separate host consent for this project and receiving service address; changing service addresses requires consent again.

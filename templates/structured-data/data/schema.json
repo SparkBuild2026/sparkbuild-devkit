@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "entities": {
+    "Note": {
+      "fields": {
+        "title": {
+          "type": "string",
+          "required": true
+        },
+        "done": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "indexes": [
+        {
+          "fields": ["createdAt"],
+          "order": "desc"
+        }
+      ]
+    }
+  }
+}

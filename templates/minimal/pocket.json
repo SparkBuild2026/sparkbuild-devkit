@@ -1,0 +1,17 @@
+{
+  "format": "pocket.app",
+  "formatVersion": 2,
+  "app": {
+    "name": "Quick Counter",
+    "description": "Minimal SparkBuild starter template with safe areas and haptics."
+  },
+  "runtime": {
+    "entry": "index.html",
+    "sdkVersion": 2,
+    "allowsPageZoom": false
+  },
+  "capabilities": {
+    "required": [],
+    "optional": []
+  }
+}

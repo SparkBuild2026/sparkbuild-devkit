@@ -1,0 +1,3 @@
+# activities
+
+- Live Activities: await Pocket.activities.start({template:"timer",title:"Focusing",startDate:new Date().toISOString(),endDate:new Date(Date.now()+1500000).toISOString()}) continues to display a countdown after leaving the page. Also supports metric/progress with widget parameters. At most one activity per app; await Pocket.activities.update(card); await Pocket.activities.end(). The system controls display lifetime. Reaching endDate does not imply background page execution or automatic JS callbacks; use notifications for alarms. Do not claim arbitrary HTML can appear directly on the Home/Lock Screen.

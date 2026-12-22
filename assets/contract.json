@@ -1,0 +1,108 @@
+{
+  "binaryExtensions": [
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "webp",
+    "heic",
+    "heif",
+    "tiff",
+    "tif",
+    "bmp",
+    "avif",
+    "ico",
+    "pdf",
+    "docx"
+  ],
+  "browserRuntimeDir": "pocket-runtime/",
+  "capabilities": [
+    "camera",
+    "microphone",
+    "photos",
+    "files",
+    "notify",
+    "calendar",
+    "reminders",
+    "widgets",
+    "liveActivities",
+    "biometrics",
+    "contacts",
+    "ai",
+    "speech",
+    "alarms"
+  ],
+  "deprecations": [
+    {
+      "api": "Pocket.health",
+      "replacement": "manual health entries without device health access"
+    },
+    {
+      "api": "Pocket.motion",
+      "replacement": "manual input without motion or fitness access"
+    },
+    {
+      "api": "Pocket.location",
+      "replacement": "a manually entered location"
+    },
+    {
+      "api": "devicemotion",
+      "replacement": "touch controls without device motion access"
+    },
+    {
+      "api": "deviceorientation",
+      "replacement": "touch controls without device orientation access"
+    },
+    {
+      "api": "Pocket.calendar.list",
+      "replacement": "project-local records; manage system events in Calendar"
+    },
+    {
+      "api": "Pocket.calendar.update",
+      "replacement": "the system Calendar app for editing saved events"
+    },
+    {
+      "api": "Pocket.calendar.remove",
+      "replacement": "the system Calendar app for deleting saved events"
+    }
+  ],
+  "documentAssetExtensions": [
+    "txt",
+    "md",
+    "csv",
+    "json"
+  ],
+  "entry": "index.html",
+  "fieldTypes": [
+    "string",
+    "number",
+    "boolean",
+    "stringArray",
+    "mediaRef"
+  ],
+  "format": "pocket.app",
+  "formatVersion": 2,
+  "identifierPattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+  "infoPath": "pocket.info.json",
+  "lucideDir": "assets/lucide/",
+  "lucideResourceFile": "PocketLucideIcons-v0.525.0.json",
+  "lucideVersion": "0.525.0",
+  "manifestPath": "pocket.json",
+  "sdkVersion": 2,
+  "systemFields": [
+    "createdAt",
+    "id",
+    "revision",
+    "updatedAt"
+  ],
+  "textExtensions": [
+    "html",
+    "css",
+    "js",
+    "svg",
+    "json",
+    "txt",
+    "md",
+    "csv"
+  ]
+}

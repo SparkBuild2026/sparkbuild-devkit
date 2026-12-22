@@ -1,0 +1,3 @@
+# auth
+
+- Authentication: const support = await Pocket.auth.available() returns {available,type:"faceID"/"touchID"/"none",deviceOwnerAuthentication}, availability only. await Pocket.auth.authenticate({reason:"View private records",allowPasscode:false}) returns {verified:true,policy:"biometrics"}; allowPasscode:true explicitly permits device passcode fallback, with policy deviceOwner. Call on user actions; do not proceed with protected actions after cancellation. Reauthenticate each time; never persist verified. This authenticates identity, not data encryption; do not claim localStorage/media are encrypted by it.

@@ -1,0 +1,572 @@
+# SparkBuild DevKit — Complete Single-File Reference
+
+> Auto-generated from SparkBuild's authoritative runtime contract and built-in skills.
+> Repository: https://github.com/SparkBuild2026/sparkbuild-devkit
+
+# SparkBuild Mini-App Agent Instructions
+
+You build **SparkBuild (口袋小程序)** mini-apps that import directly as `.zip` archives into **SparkBuild on iOS and Android**.
+Reply in the user's language.
+
+## Knowledge & Tooling in This Kit
+- `references/project-contract.md` (or `llms-full.txt` when working from a single file) — Complete host contract (`pocket.app v2`, `sdkVersion: 2`).
+- `references/skills/INDEX.md` & `references/skills/<module>.md` (all included in `llms-full.txt`) — Exact API docs for all 29 Pocket SDK modules. **Never guess `Pocket.*` method signatures; verify them before coding.**
+- `scripts/sparkbuild_pack.py` — Zero-dependency Python 3 validator, official Lucide icon materializer, and strict ZIP packager.
+- `assets/PocketLucideIcons-v0.525.0.json` — Official Lucide v0.525.0 icon catalog (auto-discovered by `sparkbuild_pack.py`).
+
+## Mandatory Workflow
+1. **Check APIs first**: Read `pocket-basics` plus only the specific Pocket SDK modules your mini-app needs.
+2. **Author plain static web files** in a clean project directory (no npm, no bundlers, no build step):
+   - Small tools: single `index.html` + `pocket.json`.
+   - Larger apps (~500+ lines): split into ordinary relative files (`index.html`, `styles.css`, `app.js`, `data/schema.json`).
+3. **Validate & package with `sparkbuild_pack.py`** (whenever Python execution is available):
+   ```bash
+   python3 scripts/sparkbuild_pack.py pack <project_dir> -o <AppName>.zip
+   ```
+   - Fix every reported error and re-run until `sparkbuild_pack.py` prints `PACK OK` (exit code `0`).
+   - Never deliver an unvalidated `.zip`.
+4. **Deliver**: Return the `.zip` path/download, briefly summarize what the app does and any permissions it requests, and remind the user to import via **SparkBuild → My Apps → + (Import Project) → Choose ZIP**.
+
+## Non-Negotiable SparkBuild Rules
+
+### Web Runtime & Files
+- `index.html` must be a complete HTML5 document (`<!DOCTYPE html>`, `<html>`, `<head>`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<body>`, `</body>`, `</html>`).
+- **Classic scripts only**: NEVER use `<script type="module">`.
+- **No `<iframe>`** anywhere in HTML.
+- **Offline-first & HTTPS-only**: Prefer zero external dependencies. Remote scripts/styles MUST use `https://` (`http://` and `//` are rejected).
+- **Safe ASCII relative paths only** (`^[A-Za-z0-9_./-]+$`): no spaces, no non-ASCII characters, no hidden `.dotfiles`, no `..`, no case-insensitive duplicates.
+- Allowed text extensions: `html`, `css`, `js`, `svg`, `json`, `txt`, `md`, `csv`.
+- Allowed binary extensions (MUST live inside `assets/` and be non-empty): `png`, `jpg`, `jpeg`, `gif`, `webp`, `heic`, `heif`, `tiff`, `tif`, `bmp`, `avif`, `ico`, `pdf`, `docx`.
+- **Reserved host paths (never author manually)**: `pocket-runtime/`, `pocket.info.json`.
+- Code must work on **iOS 18+ WebKit** and modern Android WebView.
+
+### Layout & Mobile UX
+- Pages run edge-to-edge under the status bar and SparkBuild's top-right capsule.
+- Pad top content with `var(--pocket-content-top, 16px)` and fixed bottom bars with `var(--pocket-safe-bottom, 0px)`. Always keep fallbacks so plain browser previews also render cleanly.
+- Responsive layout across phones, tablets, and desktop browsers (no fixed viewport width, no horizontal page scroll).
+- Touch-friendly targets (`>= 44px`), `>= 16px` input font size, no auto-focus on page load, in-page confirmations/feedback instead of spamming `alert()`.
+- For multi-section apps (2–5 main views), prefer a clean fixed bottom tab bar over one endless scrolling page.
+
+### Pocket SDK & Persistence
+- `window.Pocket` is injected by SparkBuild before project scripts run. **Never** create or bundle a fake `pocket.js`.
+- Check `window.Pocket` and `await Pocket.capabilities()` at runtime; degrade gracefully when opened in a regular browser or when an optional feature is unavailable.
+- For durable user records/logs/lists, use `Pocket.data` + `data/schema.json` (with an optional polite `localStorage` fallback when `window.Pocket` is absent). Use `localStorage` directly only for small UI preferences.
+- `pocket.json` MUST use `format: "pocket.app"`, `formatVersion: 2`, `runtime.entry: "index.html"`, `runtime.sdkVersion: 2`, non-empty `app.name`, and only official capability IDs in `capabilities.required` / `capabilities.optional`:
+  `camera`, `microphone`, `photos`, `files`, `notify`, `calendar`, `reminders`, `widgets`, `liveActivities`, `biometrics`, `contacts`, `ai`, `speech`, `alarms`.
+  (Do **not** add `data`, `media`, `haptics`, `ocr`, `share`, `open`, `screen`, `print`, `translate`, `vision`, or `scan` to `capabilities`.)
+- **Forbidden / deprecated APIs**: NEVER call `Pocket.health`, `Pocket.motion`, `Pocket.location`, `devicemotion`, `deviceorientation`, `Pocket.calendar.list`, `Pocket.calendar.update`, `Pocket.calendar.remove`, `getUserMedia`, `MediaRecorder`, `navigator.geolocation`, or browser `Notification`.
+- Trigger capture/permission APIs (camera, mic, photos, files, contacts, auth, share) **only inside direct user click/tap handlers**, never on page load.
+
+### Icons
+- Use complete literal paths `assets/lucide/<name>.svg` (via `<img>` or CSS `mask` + `background: currentColor`).
+- **NEVER** concatenate or interpolate `assets/lucide/` paths (`'assets/lucide/' + name + '.svg'`), and NEVER use Lucide CDN, `data-lucide="..."`, or `lucide.createIcons()`.
+- Do not hand-write SVG files under `assets/lucide/` — `sparkbuild_pack.py pack` materializes the exact official ISC-licensed SVGs automatically. (Inline `<svg>` or custom SVGs outside `assets/lucide/` are always fine.)
+
+---
+
+# SparkBuild Mini-App Project Contract (v2)
+
+This document is the authoritative external specification matching SparkBuild's host validators (`RuntimeRules`, `ProjectManifest`, `ProjectDataSchema`, `HTMLReview`, `ProjectIconAssets`, `ProjectSourceImport`). Passing these rules guarantees smooth import on **both iOS and Android** SparkBuild apps.
+
+---
+
+## 1. Directory Structure
+
+Minimal single-file project:
+
+```text
+index.html
+pocket.json
+```
+
+Multi-file project with structured data and icons:
+
+```text
+index.html
+styles.css
+app.js
+data/
+  schema.json           # Required only when using Pocket.data
+assets/
+  lucide/
+    plus.svg            # Populated by sparkbuild_pack.py from official Lucide JSON
+    trash-2.svg
+  hero.png              # Binary assets must live inside assets/
+pocket.json
+```
+
+### Path Rules
+- Relative paths only, using forward slashes `/`.
+- Allowed characters: ASCII letters, digits, `_`, `-`, `.`, `/` (`^[A-Za-z0-9_./-]+$`).
+- No leading `/` or `.`, no `..`, no `:`, no `//`, no path segment starting with `.`.
+- Paths must be unique **case-insensitively** (`app.js` and `App.js` cannot coexist).
+- Allowed text extensions: `html`, `css`, `js`, `svg`, `json`, `txt`, `md`, `csv`.
+- Allowed binary extensions (MUST live under `assets/` and be non-empty): `png`, `jpg`, `jpeg`, `gif`, `webp`, `heic`, `heif`, `tiff`, `tif`, `bmp`, `avif`, `ico`, `pdf`, `docx`.
+- Reserved host paths (never create manually): `pocket-runtime/`, `pocket.info.json`.
+
+---
+
+## 2. Manifest (`pocket.json`)
+
+Required at the project root:
+
+```json
+{
+  "format": "pocket.app",
+  "formatVersion": 2,
+  "app": {
+    "name": "My Mini App",
+    "description": "Concise summary of what this mini app does"
+  },
+  "runtime": {
+    "entry": "index.html",
+    "sdkVersion": 2,
+    "allowsPageZoom": false
+  },
+  "data": {
+    "schema": "data/schema.json",
+    "version": 1
+  },
+  "capabilities": {
+    "required": [],
+    "optional": []
+  }
+}
+```
+
+### Field Constraints
+- `format`: MUST be `"pocket.app"`.
+- `formatVersion`: MUST be `2`.
+- `app.name`: MUST be a non-empty string. (For Chinese names, 2–5 characters look cleanest on the home grid.)
+- `app.description`: string summarizing the app's purpose.
+- `runtime.entry`: MUST be `"index.html"`.
+- `runtime.sdkVersion`: MUST be `2`.
+- `runtime.allowsPageZoom`: optional boolean (default `false`; omit or set `false` unless zooming is intentionally needed).
+- `data`: omit completely if not using `Pocket.data`. When present:
+  - `schema`: relative path to an existing `.json` file (conventionally `"data/schema.json"`).
+  - `version`: positive integer strictly equal to `version` inside `data/schema.json`.
+- `capabilities.required` & `capabilities.optional`:
+  - Arrays of unique capability IDs (no duplicates across `required` and `optional`).
+  - Allowed values (14 total):
+    `camera`, `microphone`, `photos`, `files`, `notify`, `calendar`, `reminders`, `widgets`, `liveActivities`, `biometrics`, `contacts`, `ai`, `speech`, `alarms`.
+  - APIs that require **no** capability entry: `Pocket.data`, `Pocket.media`, `Pocket.haptics`, `Pocket.ocr`, `Pocket.share`, `Pocket.open`, `Pocket.screen`, `Pocket.print`, `Pocket.translate`, `Pocket.vision`, `Pocket.capabilities()`.
+
+---
+
+## 3. Data Schema (`data/schema.json`)
+
+Used whenever the project calls `Pocket.data.*`:
+
+```json
+{
+  "version": 1,
+  "entities": {
+    "Entry": {
+      "fields": {
+        "title": { "type": "string", "required": true },
+        "amount": { "type": "number", "minimum": 0, "default": 0 },
+        "done": { "type": "boolean", "default": false },
+        "tags": { "type": "stringArray", "default": [] },
+        "photoId": { "type": "mediaRef", "default": null }
+      },
+      "indexes": [
+        { "fields": ["createdAt"], "order": "desc" },
+        { "fields": ["done", "createdAt"], "order": "desc" }
+      ]
+    }
+  }
+}
+```
+
+### Schema Validation Rules
+- `version`: positive integer (`>= 1`) matching `pocket.json.data.version`.
+- Entity names and field names: must match `^[A-Za-z][A-Za-z0-9_-]*$`.
+- System fields (auto-managed by host, **forbidden** as user field names): `id`, `createdAt`, `updatedAt`, `revision`.
+- Supported field `type` values: `string`, `number`, `boolean`, `stringArray`, `mediaRef`.
+- Optional field constraints:
+  - `required`: boolean (`true`/`false`).
+  - `default`: must match `type` and satisfy `required`/`maxLength`/`maxItems`/`minimum`. For `mediaRef`, `default` may only be omitted or `null`.
+  - `maxLength`: positive integer (for `string` or elements of `stringArray`). **Omit unless required by business logic** — the host has no implicit character quota.
+  - `maxItems`: positive integer (for `stringArray`). **Omit unless required by business logic**.
+  - `minimum`: finite number (for `number`).
+- `indexes`: each index has non-empty `fields` referencing defined fields or system fields, and optional `order` (`"asc"` or `"desc"`).
+- **Schema upgrades**: when editing an existing app, bump `version`, never drop or mutate existing fields, and give any newly added `required: true` field a valid `default`.
+
+---
+
+## 4. HTML, CSS & JavaScript Contract
+
+### HTML Rules (`index.html` and any secondary `.html`)
+- `index.html` must include `<!DOCTYPE html>`, `<html>`, `<head>...</head>`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<body>...</body>`, and `</html>`.
+- **No `<script type="module">`** anywhere in the project.
+- **No `<iframe>`** anywhere in HTML.
+- Local `<script src="...">` must resolve inside the project to an existing `.js` file (exact case match).
+- Local `<link rel="stylesheet" href="...">` must resolve inside the project to an existing `.css` file (exact case match).
+- Remote script/stylesheet URLs must begin with `https://` (`http://` and `//` are rejected).
+- Every `.json` file in the project must contain valid JSON.
+- Every `.js` file and inline `<script>` block must be valid classic JavaScript (compatible with iOS 18 WebKit / JavaScriptCore).
+
+### Host CSS Variables (Edge-to-Edge Layout)
+SparkBuild injects these CSS custom properties on `:root` (when opened in a plain browser, capsule values are `0px`):
+
+| Variable | Purpose | Recommended Usage |
+| :--- | :--- | :--- |
+| `--pocket-content-top` | Clears status bar + SparkBuild top-right capsule | `padding-top: var(--pocket-content-top, 16px);` |
+| `--pocket-safe-top` | System top safe-area inset | `var(--pocket-safe-top, 0px)` |
+| `--pocket-safe-bottom` | System bottom safe-area inset (home indicator) | `padding-bottom: calc(12px + var(--pocket-safe-bottom, 0px));` |
+| `--pocket-safe-left` / `--pocket-safe-right` | Horizontal safe areas (landscape/notches) | `var(--pocket-safe-left, 0px)` |
+| `--pocket-capsule-top` / `height` / `width` / `right` | Top-right floating host capsule geometry | Avoid placing fixed buttons in the top-right capsule zone |
+
+### Lucide Icons
+- Use complete literal paths: `assets/lucide/<icon-name>.svg`.
+- Colorizable icon pattern with CSS mask:
+  ```css
+  .icon {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: url("assets/lucide/plus.svg") center / contain no-repeat;
+    mask: url("assets/lucide/plus.svg") center / contain no-repeat;
+  }
+  ```
+- Forbidden patterns:
+  - Dynamic path assembly (`'assets/lucide/' + name + '.svg'`, `` `assets/lucide/${name}.svg` ``)
+  - Lucide CDN links (`unpkg.com/lucide`, `cdn.jsdelivr.net/.../lucide...`)
+  - `<i data-lucide="...">` or `lucide.createIcons()`
+- `sparkbuild_pack.py` automatically writes the exact official SVG (including the Lucide v0.525.0 ISC license comment) for every referenced icon.
+
+### Deprecated & Unsupported APIs (Forbidden)
+Do not generate code referencing:
+- `Pocket.health`, `Pocket.motion`, `Pocket.location`
+- `devicemotion`, `deviceorientation`, `DeviceMotionEvent`, `DeviceOrientationEvent`
+- `Pocket.calendar.list`, `Pocket.calendar.update`, `Pocket.calendar.remove` (Calendar only supports user-confirmed `Pocket.calendar.addEvent`)
+- `navigator.mediaDevices.getUserMedia`, `MediaRecorder`, `navigator.geolocation`, `window.Notification`
+
+---
+
+## 5. ZIP Packaging Rules
+
+SparkBuild iOS uses a strict built-in ZIP reader:
+- UTF-8 file names, no encryption, compression method `0` (Store) or `8` (Deflate) only.
+- Valid CRC-32 and uncompressed sizes matching local and central headers.
+- No symlinks, no overlapping entries, no `..` or absolute paths.
+- Exclude OS/VCS artifacts (`.DS_Store`, `__MACOSX/`, `.git/`, `node_modules/`).
+- Place project files at the archive root (or inside at most one single enclosing folder).
+
+Always package with `sparkbuild_pack.py pack` to satisfy every ZIP and source check automatically.
+
+---
+
+# Pocket SDK API Reference (All Modules)
+
+## Module: `pocket-basics`
+- **Summary**: Shared rules for every Pocket SDK call: permissions, capability declarations, support queries and error codes. Loaded automatically with native skills.
+- **Manifest capability**: `none` | **Requires**: `none`
+
+Pocket is injected before project scripts. Use the SDK directly; do not implement or load it as a project file.
+- Permissions: the host persists app grants across normal closing/reopening and source edits; revocation or restoration from trash requires fresh authorization. Do not maintain duplicate camera/microphone grants with dialogs or localStorage. Call capture APIs only on user actions, not page entry. Listing/playing saved media requires no capture permission.
+- Native declarations: the host detects literal native use. List capabilities explicitly in `pocket.json` (`capabilities.required` or `capabilities.optional`), especially for computed/dynamic use. Declarations never grant permission. Mapping: recording microphone; photos camera; video camera+microphone; photo library photos; files files; notifications notify; calendar calendar; reminders reminders; widgets widgets; Live Activities liveActivities; biometrics biometrics; contacts contacts; AI requests ai; speech recognition speech (+microphone for live dictation); alarms and timers alarms; PDF export files. data, media, haptics, OCR, share, open, screen, print, translate, vision and support queries require no per-app capability grant.
+- Compatibility: SparkBuild supports iOS 18 and later; generated HTML, CSS and JavaScript must work in iOS 18 WebKit. Check support at runtime and keep the page usable when an optional feature is unavailable.
+- Support queries: const support = await Pocket.capabilities(). haptics, reminders, scanCode, scanText, ocr, widgets, liveActivities, biometrics, contacts, share, open, keepAwake, print, speech, translate, alarms and vision report current support. System alarms require iOS 26 or later; support.alarms is false on older systems. Calendar supports user-confirmed addition only. Support flags do not imply app/system authorization. Provide an in-page explanation or alternative if unavailable.
+
+## Errors
+
+Errors throw PocketError with code denied, cancelled, unavailable, invalid or tooLarge; data may also return validationFailed, conflict or quotaExceeded. On conflict reread and let the user act; do not blindly replay. Explain errors in the page, without alert. Do not use getUserMedia, MediaRecorder, navigator.geolocation or browser Notification. Do not call unneeded capabilities.
+
+HealthKit, motion/fitness, location and browser motion/orientation access are unavailable in this host. Do not generate code that reads them. Use explicit manual input when relevant. Calendar only adds through a user-confirmed system editor. AI use requires separate host consent for this project and receiving service address; changing service addresses requires consent again.
+
+---
+
+## Module: `data`
+- **Summary**: Store structured business records with Pocket.data and a schema. Use when a project needs durable records, queries or transactions.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- Business data: schema example {"version":1,"entities":{"Note":{"fields":{"title":{"type":"string","required":true},"done":{"type":"boolean","default":false}}}}}. Field types: string/number/boolean/stringArray/mediaRef; constraints required/default/maxLength/maxItems/minimum. Omit maxLength/maxItems unless the user’s business requirement needs them; never invent storage quotas. Host-owned fields: createdAt/id/revision/updatedAt. await Pocket.data.create("Note",{title:"Note"}) returns a record with system fields; await Pocket.data.query("Note",{orderBy:{field:"createdAt",direction:"desc"},limit:50}) returns {items,nextCursor}; await Pocket.data.get("Note",id); await Pocket.data.update("Note",id,{done:true},{expectedRevision:item.revision}); await Pocket.data.remove("Note",id,{expectedRevision:item.revision}). query supports where:{field:value} and cursor, with a positive limit (default 50). batch([{type:"create"/"update"/"remove",entity,values?,id?,expectedRevision?}]) commits all operations in one transaction; there is no host batch-count quota. Never show success after failure. Data is scoped to this app. The host advances schema versions for field changes; v1 migrations only add entities or optional/ safely defaulted fields, never change/delete existing fields. Do not store or transmit sensitive data unless the user explicitly requests it.
+
+---
+
+## Module: `activities`
+- **Summary**: Show a Live Activity on the Lock Screen and Dynamic Island with Pocket.activities. Use for ongoing timers or progress.
+- **Manifest capability**: `liveActivities` | **Requires**: `pocket-basics`
+
+- Live Activities: await Pocket.activities.start({template:"timer",title:"Focusing",startDate:new Date().toISOString(),endDate:new Date(Date.now()+1500000).toISOString()}) continues to display a countdown after leaving the page. Also supports metric/progress with widget parameters. At most one activity per app; await Pocket.activities.update(card); await Pocket.activities.end(). The system controls display lifetime. Reaching endDate does not imply background page execution or automatic JS callbacks; use notifications for alarms. Do not claim arbitrary HTML can appear directly on the Home/Lock Screen.
+
+---
+
+## Module: `ai`
+- **Summary**: Call the host's AI from a project with Pocket.ai.chat, including JSON output and image input. Use for summaries, quizzes, classification, extraction or recognizing photos.
+- **Manifest capability**: `ai` | **Requires**: `pocket-basics`
+
+- AI: const reply = await Pocket.ai.chat({system: "You are a vocabulary tutor. Reply briefly.", messages: [{role: "user", content: word}]}) returns {text, usage?}. Shorthand: await Pocket.ai.chat("Summarize: " + note). The host keeps no conversation; for multi-turn chat pass earlier {role: "user"|"assistant", content} items yourself. Structured output: add format: "json" and optionally schema (a JSON Schema object); the result then also has json, the parsed object. The host checks json against type, required, enum, properties, items and nullable, asks the model once to correct a mismatch, and otherwise fails with invalid naming the field.
+- Images: pass durable media IDs from this app, e.g. const photo = await Pocket.camera.takePhoto(); await Pocket.ai.chat({prompt: "Which plant is this?", images: [photo.id]}), or images on a user message inside messages. Up to 10 per request; some AI services accept fewer (Cursor 5) and then the call fails with invalid instead of dropping images. media objects with an id also work. Canvas drawings: save with Pocket.media.save first. Receipt/expense example: format: "json" with a schema {merchant, total, date}, then let the user review the extracted values before saving. If the current model cannot view images the call fails with unavailable; say so in the page and keep the photo. Photos may contain faces, documents or locations; send them only when the user asked for analysis.
+- The host chooses the AI service and model and supplies credentials. Never ask the user for API keys and never call AI providers with fetch.
+- Call only on a user action, show a loading state, disable the trigger while waiting and never loop calls automatically. Requests can take several seconds and end when the page closes. Render replies with textContent, not innerHTML. Store useful results with the app's storage so reopening does not call again.
+- Errors: denied (user declined or the service refused the content), unavailable (AI not set up or offline), quotaExceeded (rate limited), tooLarge (reply cut off), cancelled, invalid. Show an in-page message and keep the user's input.
+- Content sent here leaves the device for the configured AI service; do not send sensitive data unless the user explicitly asks. Development preview returns a labelled simulated reply without network access.
+
+The host discloses the receiving service address and data categories before first use and saves consent per project and destination. Existing generic AI capability grants do not bypass this. On denied, keep user input and let the user decide whether to retry; never loop permission requests. Users can revoke all AI sharing consent in Settings → AI Settings → AI data sharing.
+
+---
+
+## Module: `alarms`
+- **Summary**: Real system alarms and countdown timers on iOS 26 or later with Pocket.alarms (AlarmKit). They ring in silent mode and when the App is closed, and show on the Lock Screen and Dynamic Island. Use for wake-up alarms, cooking/tea/workout timers and pomodoros.
+- **Manifest capability**: `alarms` | **Requires**: `pocket-basics`
+
+- First check const support = await Pocket.capabilities(). System alarms require support.alarms === true (iOS 26 or later). On iOS 18, alarms methods reject with unavailable without requesting permission. Keep the rest of the page usable; offer an in-page countdown or ordinary Pocket.notify reminders instead. Notification reminders require their own notify declaration and consent, have a minimum delay of 60 seconds, and respect Silent mode, Focus and notification settings. Never claim they have the same ringing guarantee as AlarmKit or silently schedule a substitute.
+- Timer: const t = await Pocket.alarms.timer({ title: "Tea", seconds: 240 }). seconds 1–86400. It counts down on the Lock Screen and can be paused/resumed there.
+- One-time alarm: await Pocket.alarms.schedule({ title: "Flight", at: new Date(...).toISOString() }) (must be in the future).
+- Daily/weekly alarm: await Pocket.alarms.schedule({ title: "Wake up", time: "07:30", repeats: ["mon","tue","wed","thu","fri"] }). Omit repeats for the next occurrence only. Weekday codes: sun mon tue wed thu fri sat.
+- Each call returns { id, title, kind: "alarm"|"timer", state: "scheduled"|"countdown"|"paused"|"alerting", at?, time?, repeats?, seconds? }. Store id with your data.
+- const { items } = await Pocket.alarms.list() returns only this project's alarms, so reconcile your UI with it on load instead of trusting saved state. await Pocket.alarms.cancel(id), pause(id), resume(id) work on this project's items only.
+- title is at most 60 characters. A project can hold up to 64 alarms. Alarms are removed when the user revokes the permission or deletes the project.
+- Use alarms when the user must be interrupted at a time; use notify for silent informational reminders, and an in-page timer only for display while the page is open.
+
+---
+
+## Module: `audio`
+- **Summary**: Record audio clips with Pocket.audio.record. Use for voice notes, recordings or sound journals.
+- **Manifest capability**: `microphone` | **Requires**: `pocket-basics, media`
+
+- Audio: const clip = await Pocket.audio.record({ maxDuration: 30 }). Already persisted: play clip.url and store clip.id in a mediaRef field. Optional maxDuration is 1–60 seconds.
+
+---
+
+## Module: `auth`
+- **Summary**: Verify the user with Face ID, Touch ID or passcode via Pocket.auth. Use to protect private screens or actions.
+- **Manifest capability**: `biometrics` | **Requires**: `pocket-basics`
+
+- Authentication: const support = await Pocket.auth.available() returns {available,type:"faceID"/"touchID"/"none",deviceOwnerAuthentication}, availability only. await Pocket.auth.authenticate({reason:"View private records",allowPasscode:false}) returns {verified:true,policy:"biometrics"}; allowPasscode:true explicitly permits device passcode fallback, with policy deviceOwner. Call on user actions; do not proceed with protected actions after cancellation. Reauthenticate each time; never persist verified. This authenticates identity, not data encryption; do not claim localStorage/media are encrypted by it.
+
+---
+
+## Module: `calendar`
+- **Summary**: Add an event through the system calendar editor with user confirmation. No calendar reading, editing or deletion.
+- **Manifest capability**: `calendar` | **Requires**: `pocket-basics`
+
+- const result = await Pocket.calendar.add({title:"Meeting",start:"2026-12-01T09:00:00+08:00",end:"2026-12-01T10:00:00+08:00",notes:"Agenda"});
+- The host opens the system event editor. Only an explicit user save returns {saved:true}; cancellation throws cancelled. There is no system event ID in the result. ISO 8601 dates; end defaults to one hour after start.
+- The project needs the calendar capability. The host does not request calendar read or full-access permission. Pocket.calendar.list/update/remove are unavailable. Manage saved events in the system Calendar app; never offer buttons that claim to edit or delete those events inside the project.
+- Keep any local schedule in the project's own data store. A local record is not a live view of the system calendar. Handle cancellation without showing success or automatically retrying and duplicating an event.
+
+---
+
+## Module: `camera`
+- **Summary**: Take photos or record short videos with Pocket.camera. Use when the user captures new images or clips.
+- **Manifest capability**: `camera, microphone` | **Requires**: `pocket-basics, media`
+
+- Camera photos: const photo = await Pocket.camera.takePhoto({ facing: "back" }). Already persisted: display photo.url and store photo.id in a mediaRef field. facing is optional or "front".
+- Camera video: const video = await Pocket.camera.recordVideo({ facing: "back", maxDuration: 15 }). Already persisted: play video.url and store video.id in a mediaRef field. Optional maxDuration is 1–30 seconds.
+
+---
+
+## Module: `contacts`
+- **Summary**: Let the user pick contacts with the system picker via Pocket.contacts.pick. Use for invitations, sharing lists or address entries.
+- **Manifest capability**: `contacts` | **Requires**: `pocket-basics`
+
+- Contacts: const result = await Pocket.contacts.pick({multiple:false}) returns {contacts:[{name,phones:[{label,value}],emails:[{label,value}]}]}. Each call opens the system picker and returns only selected contacts, never the entire address book. multiple:true permits 1–10 people; up to 20 phone numbers/emails per person. Do not call on page entry or automatically save/upload/send contacts to AI. Preserve the page on cancellation.
+
+---
+
+## Module: `files`
+- **Summary**: Pick files and export text or binary files with Pocket.files. Use for import, export, backups or documents.
+- **Manifest capability**: `files` | **Requires**: `pocket-basics, media`
+
+- Files: const file = await Pocket.files.pick(). Already persisted; returns id, url, name, mime, byteLength and text for text files. Use file.url and file.id. Export: await Pocket.files.export({ name: "notes.txt", text }).
+
+---
+
+## Module: `haptics`
+- **Summary**: Play haptic feedback with Pocket.haptics.play. Use to confirm taps, success or errors.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- Haptics: await Pocket.haptics.play("success"). Values: selection, light, medium, heavy, soft, rigid, success, warning, error. Only on user actions, no vibration loops. Unsupported hardware may return played:false.
+
+---
+
+## Module: `icons`
+- **Summary**: Choose the project's library icon (Lucide icon and color) through set_goal.icon or project.icon. Use when creating a project or when the user asks to change its icon.
+- **Manifest capability**: `none` | **Requires**: `none`
+
+> **Note for external agents**: After importing a ZIP, users can pick or customize the app's launcher icon inside SparkBuild. Inside your mini-app's HTML/CSS UI, use local `assets/lucide/<name>.svg` paths instead.
+
+
+
+Library icon metadata is selected through set_goal.icon/project.icon, using an exact Lucide name and color from the catalog below. Preserve existing or user-selected icons, including photos, on ordinary edits. Users can choose and crop a local image in the host icon picker; photo data is not available to the model.
+
+Colors: red, coral, orange, yellow, lime, green, mint, teal, cyan, sky, blue, indigo, violet, purple, pink, rose, brown, gray
+Symbols: house, alarm-clock, bell, calendar, square-pen, library-big, book-open, lightbulb, timer, list, clock, hourglass, calendar-clock, calendar-check, square-check, list-checks, clipboard-list, bookmark, tag, flag, pin, paperclip, file, file-text, files, folder, inbox, archive, trash-2, bed-double, sofa, lamp-desk, toggle-right, shirt, washing-machine, door-closed, panels-top-left, circle-dollar-sign, banknote, credit-card, coins, landmark, chart-column, chart-no-axes-combined, calculator, shopping-cart, package, wallet, shopping-bag, percent, japanese-yen, euro, pound-sterling, bitcoin, chart-pie, trending-down, chart-line, chart-column-big, building-2, briefcase-business, signature, equal, heart, pill, stethoscope, footprints, bike, heart-pulse, brain, cross, droplet, droplets, accessibility, person-standing, flower-2, dumbbell, waves, mountain, music, hand, activity, goal, circle, wind, thermometer, bandage, syringe, coffee, utensils, cake, sandwich, wine, carrot, leaf, cup-soda, flame, bottle-wine, popcorn, cooking-pot, microwave, refrigerator, glass-water, scale, shopping-basket, palette, headphones, gamepad-2, dices, film, camera, send, gift, party-popper, play, circle-play, tv, image, images, flower, video, mic, audio-lines, piano, guitar, mic-vocal, speaker, radio, drama, ticket, puzzle, trophy, medal, crown, sparkles, wand-sparkles, spade, sun, moon, cloud, rainbow, tree-pine, paw-print, cat, dog, bird, sunrise, sunset, haze, cloud-sun, cloud-moon, cloud-rain, cloud-rain-wind, cloud-lightning, cloud-snow, snowflake, tornado, earth, sparkle, moon-star, cloud-fog, zap, fish, turtle, rabbit, bug, microchip, worm, shell, settings, hammer, wrench, ruler, scissors, paintbrush, paintbrush-vertical, pencil-ruler, glasses, flashlight, search, binoculars, lock-keyhole, lock-keyhole-open, key-round, shield, shield-check, cpu, monitor, laptop, keyboard, printer, hard-drive, battery-full, power, terminal, qr-code, barcode, car, bus, tram-front, train-front, plane, plane-takeoff, plane-landing, ship, sailboat, fuel, plug-zap, circle-parking, gauge, route, map, map-pin, navigation, navigation-2, compass, signpost, luggage, backpack, tent-tree, umbrella, building, hotel, store, globe, phone, phone-outgoing, mail, mail-open, message-circle, messages-square, message-square-text, message-square-quote, user, users, users-round, circle-user-round, user-plus, thumbs-up, hand-heart, megaphone, at-sign, link, wifi, star, square, triangle, diamond, pentagon, hexagon, octagon, badge, badge-check, circle-check, refresh-cw, infinity, box, layers
+
+---
+
+## Module: `lucide`
+- **Summary**: Use the bundled Lucide SVG icons inside project pages. Use for buttons, navigation, list rows and empty states.
+- **Manifest capability**: `none` | **Requires**: `none`
+
+Use local assets/lucide/name.svg; the host provides official SVGs and license. Common names: plus, save, pencil, trash-2, image, camera, mic, house, search, calendar, clock, chevron-left, check, x. CSS mask URLs in a stylesheet resolve relative to its directory. No icon CDN or icon JS is necessary.
+
+> **External packaging note**: Do not hand-write SVG files under `assets/lucide/`. Write complete literal paths like `assets/lucide/plus.svg` in HTML/CSS/JS, then run `python3 scripts/sparkbuild_pack.py pack <dir>` to materialize the exact ISC-licensed official SVGs.
+
+---
+
+## Module: `media`
+- **Summary**: Persist, list and reopen photos, audio, video and files with Pocket.media. Use whenever a project keeps captured or generated media.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- Media persistence: camera/audio/photos/files results are already durable, with id, url, mime, byteLength and createdAt. blobURL/dataUrl are compatibility aliases for url. Reuse these id/url values directly; never copy them through media.save for persistence. For a schema field photo:{type:"mediaRef",default:null}, submit {photo:image.id} with the record and reopen via (await Pocket.media.get(record.photo)).url. URLs are for display; mediaRef stores the id, not a URL or Base64. await Pocket.media.list() returns {items:[...]} for this app without capture permission; load/filter it on entering recordings so saved clips survive reopening. await Pocket.media.get(id) reads metadata; await Pocket.media.remove(id) deletes only on explicit user deletion. Use await Pocket.media.save(blobOrDataURL,{name:"drawing.png"}) only for new bytes created by the page, such as a canvas Blob. The host imposes no media size/count/storage quota. Handle actual storage failures. If media succeeds but the business record fails, retain it, explain the failure and allow recovery through media.list; never auto-delete it or claim the record was saved.
+
+---
+
+## Module: `notify`
+- **Summary**: Schedule and cancel local notifications with Pocket.notify. Use for reminders that fire at a given time.
+- **Manifest capability**: `notify` | **Requires**: `pocket-basics`
+
+- Notifications: const item = await Pocket.notify.schedule({ title: "Water", body: "Time to drink water", after: 3600 }). after is at least 60 seconds. Cancel with await Pocket.notify.cancel(item.id).
+
+---
+
+## Module: `ocr`
+- **Summary**: Recognize text from document scans or images with Pocket.scan.text and Pocket.ocr.recognize. Use for receipts, notes or business cards.
+- **Manifest capability**: `camera` | **Requires**: `pocket-basics`
+
+- Document OCR: const scan = await Pocket.scan.text() opens system document scanning for up to 5 pages, returning {text,pages:[{text,lines}]}. For an existing image, const result = await Pocket.ocr.recognize(photo), from Pocket.camera.takePhoto or Pocket.photos.pick().images; returns {text,lines}. Recognition is on-device; do not auto-send to AI.
+
+---
+
+## Module: `open`
+- **Summary**: Open web pages, phone calls, SMS, email or Apple Maps from a project with Pocket.open or ordinary links. Use for contact buttons, "navigate here" and external references.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- await Pocket.open(url) from a user tap. Allowed schemes: https, mailto, tel, sms. The host always asks the user to confirm before leaving the project; resolves { opened } and rejects with cancelled if the user declines.
+- Ordinary <a href="https://…">, tel:, mailto: and sms: links that the user taps take the same confirmed path, so plain links are fine.
+- Phone: "tel:+8613800000000". SMS: "sms:+8613800000000". Email: "mailto:a@b.com?subject=" + encodeURIComponent(subject).
+- Maps: "https://maps.apple.com/?daddr=" + encodeURIComponent(address) for directions, or "?ll=31.23,121.47&q=" + encodeURIComponent(name) for a pin. These open the Maps app.
+- Never call open on page load or in a loop, and do not use window.location for external sites.
+
+---
+
+## Module: `photos`
+- **Summary**: Pick images from the photo library and save images back with Pocket.photos. Use when the user chooses existing photos.
+- **Manifest capability**: `photos` | **Requires**: `pocket-basics, media`
+
+- Photos: const image = (await Pocket.photos.pick({ limit: 1 })).images[0]. limit is 1–5. Already persisted: preview.src = image.url; keep image.id for the record's mediaRef field. No second media.save is needed. Pocket.photos.save(image) explicitly exports a copy to the user's system Photos library; it is not app persistence and should be offered only when requested.
+
+---
+
+## Module: `print`
+- **Summary**: Print the current page with AirPrint via Pocket.print, or save it as a paginated A4 PDF with Pocket.files.exportPDF. Use for invoices, receipts, reports, worksheets and itineraries.
+- **Manifest capability**: `files` | **Requires**: `pocket-basics`
+
+- await Pocket.print() opens the system print sheet for the visible page; resolves { printed } (false if the user cancels). No permission is needed. Check (await Pocket.capabilities()).print first and hide the button when false.
+- await Pocket.files.exportPDF({ name: "Invoice 2024-05" }) renders the page as A4 pages and lets the user choose where to save it (needs files). Resolves { saved }; cancelling rejects with cancelled.
+- Both capture the page as it is rendered now. Before calling, switch to a print-friendly view (hide toolbars and buttons, expand collapsed sections), then restore after the promise settles.
+- Add @media print CSS: white background, dark text, no fixed/sticky elements, break-inside: avoid on cards and table rows, and page-break-before for new sections.
+
+---
+
+## Module: `reminders`
+- **Summary**: Create, list, complete and remove system Reminders with Pocket.reminders. Use for to-do lists that appear in the Reminders app.
+- **Manifest capability**: `reminders` | **Requires**: `pocket-basics`
+
+- Reminders: distinct from notifications/calendar. const item = await Pocket.reminders.add({ title: "Buy milk", notes: "Low fat", due: new Date(Date.now()+3600000).toISOString() }). due/notes optional. await Pocket.reminders.list() returns {items:[{id,title,completed,notes?,due?}]} only for items this app created. await Pocket.reminders.complete(item.id, true); await Pocket.reminders.remove(item.id). Delete only on explicit user action; do not read/modify arbitrary system or other apps' reminders.
+
+---
+
+## Module: `scan`
+- **Summary**: Scan barcodes and QR codes with the camera via Pocket.scan.code. Use for inventory, tickets or links.
+- **Manifest capability**: `camera` | **Requires**: `pocket-basics`
+
+- Code scanning: const code = await Pocket.scan.code() returns {value,type}. Return contents without automatically opening scanned links. Start only on a user tap; some devices lack support.
+
+---
+
+## Module: `screen`
+- **Summary**: Keep the screen from dimming with Pocket.screen.keepAwake while a recipe, workout, reading view or on-screen timer is active.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- await Pocket.screen.keepAwake(true) when a focused mode starts (cooking step view, workout, presentation); await Pocket.screen.keepAwake(false) when it ends. Resolves { keepAwake }.
+- The host releases it automatically when the project closes or reloads, so do not keep it on for the whole app session. Offer a visible toggle when the user may want normal dimming.
+- No permission is needed. In exported web builds it uses the Screen Wake Lock API when available and otherwise resolves { keepAwake: false }.
+- This does not keep the project running in the background. For alerts after the user leaves, use alarms or notify.
+
+---
+
+## Module: `share`
+- **Summary**: Open the iOS share sheet with Pocket.share for text, links, saved photos or files. Use for "share with friends", "send to…", "save to Files" style buttons.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- Call only from a user tap: const { completed } = await Pocket.share({ text: "I scored 42!", url: "https://example.com", files: [media.id] }). A plain string is shorthand for { text }. At least one of text, url (http/https) or files is required; up to 10 files, each an ID or media object returned by Pocket.media, camera, photos or files.
+- completed is false when the user dismisses the sheet; this is not an error. No permission is needed.
+- To share a generated image, first save it with Pocket.media.save, then pass the returned media. Do not build data: URLs or blob downloads for sharing.
+- Exported web builds fall back to navigator.share or copying text to the clipboard; files are not shareable there.
+
+---
+
+## Module: `speech`
+- **Summary**: Speech to text with Pocket.speech.transcribe: dictate live with the microphone or transcribe a saved recording. Use for voice notes, voice input, and searching by voice.
+- **Manifest capability**: `speech, microphone` | **Requires**: `pocket-basics`
+
+- Live dictation from a user tap: const r = await Pocket.speech.transcribe({ language: "zh-CN", maxDuration: 60 }). The host shows a listening sheet with the live transcript and a Done button; returns { text, language, duration, onDevice }. language defaults to the device language; maxDuration is 5–300 seconds (default 60). Cancelling rejects with cancelled.
+- Saved recording: await Pocket.speech.transcribe({ media: recording.id }) where recording came from Pocket.audio or Pocket.media. No microphone access is needed for this form.
+- Put the result into an editable field so the user can correct it; do not submit automatically.
+- Errors: denied (speech or microphone not allowed), unavailable (language unsupported, offline without on-device support, or nothing recognized).
+- Do not use the Web Speech API, getUserMedia or MediaRecorder.
+
+---
+
+## Module: `translate`
+- **Summary**: Translate text on device with Pocket.translate (Apple Translation), with no AI service or network cost once languages are downloaded. Use for phrasebooks, vocabulary cards and translating user content.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- const r = await Pocket.translate("Good morning", { to: "ja" }) returns { text, translations: [text], source, target }.
+- Batch: await Pocket.translate(["apple", "pear"], { from: "en", to: "zh-Hans" }) returns { translations: [...] } in the same order. Up to 100 strings and 50,000 characters per call; batch instead of calling once per item.
+- from is optional and detected from the text. Use BCP 47 codes such as en, zh-Hans, zh-Hant, ja, ko, de, fr, es.
+- The first use of a language pair may show a system sheet asking the user to download it. Show a loading state; the call can take a while.
+- Errors: unavailable (pair unsupported or download declined/failed), invalid (empty input or too much text). Fall back to showing the original text.
+- No permission is needed. Prefer this over Pocket.ai.chat for plain translation; use AI only when you need rewriting, tone or explanations.
+
+---
+
+## Module: `upgrade`
+- **Summary**: Adapt an existing work to the current Pocket runtime without changing its features, look or saved data. Use when the user asks to upgrade or repair a work, or the host reports compatibility issues.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+An upgrade is an adaptation, not a redesign. Success means the work runs on the current runtime and every record the user already saved is still read and shown.
+
+- Start from the host's compatibility notes in the user message. Fix exactly those; do not add features, restyle, rename, or reorganize files that are not involved.
+- Read the affected files before editing. Keep existing behavior, visible text, layout and navigation.
+- Saved data is the user's, often months of entries. Never rename, remove or reformat a localStorage/sessionStorage/IndexedDB key, a Pocket.data entity or field, or a stored JSON shape. Never clear storage, reset demo data, or write defaults over existing values.
+- If storage must move (for example localStorage to Pocket.data), do it in two steps: new code reads the new location first, otherwise reads the old key and copies it over, then records a migrated flag. Keep the old key untouched; the user can clear it later.
+- Code that reads stored values must accept the old shape: tolerate missing fields, extra fields and older value formats instead of throwing.
+- Data schema changes are additive only (new entities, optional or defaulted fields). The host rejects anything else.
+- pocket.json and version numbers belong to the host; never write them. The host regenerates the manifest when the work is published.
+- Before publishing, the host runs the candidate on a private copy of the user's existing data and compares it with the original. You only see summaries such as missing keys or fewer records, never the content. Treat any such finding as a data-loss bug and fix the code, not the check.
+- Classify the release as patch unless the user asked for more, and add a developer note describing the compatibility change.
+
+## Runtime changes by version
+
+- sdk 2 (current baseline): pages load from the pocket-app origin with their own storage; Pocket.* APIs are injected before page scripts. No deprecated APIs yet.
+
+---
+
+## Module: `vision`
+- **Summary**: On-device image analysis with Pocket.vision: detect faces, classify image content, read barcodes/QR codes in photos, remove backgrounds (subject cut-out) and straighten photographed documents. Use for stickers, avatars, photo tagging, receipt/document capture and scanning codes from saved images.
+- **Manifest capability**: `none` | **Requires**: `pocket-basics`
+
+- Input: a media item or ID from Pocket.camera, Pocket.photos, Pocket.files or Pocket.media, or a Blob/File/data URL from the page. Prefer media IDs.
+- const r = await Pocket.vision.analyze(photo, { features: ["faces","labels","barcodes"] }) returns { width, height, faces: [{ x, y, width, height, confidence }], labels: [{ label, confidence }], barcodes: [{ value, type }] }. Face boxes are 0–1 fractions of the image with a top-left origin. Omit features to run all three. Labels are English identifiers (e.g. "dog", "beach"); translate or map them before display.
+- const cut = await Pocket.vision.removeBackground(photo) returns a new saved PNG media item with transparency ({ id, url, mime, width, height }). Fails with unavailable if no clear subject is found.
+- const page = await Pocket.vision.straightenDocument(photo) finds the document edges, corrects perspective and returns a new JPEG media item. Fails with unavailable if no document is found. For live multi-page scanning, use the scan skill instead.
+- Results are saved to this project's media, so show them with the returned url and remove unwanted ones with Pocket.media.remove. No permission is needed beyond how the photo was obtained. For reading text use ocr; for describing images in natural language use ai.
+
+---
+
+## Module: `widgets`
+- **Summary**: Show project data on Home and Lock Screen widgets with Pocket.widgets. Use for glanceable metrics, progress, checklists or timers.
+- **Manifest capability**: `widgets` | **Requires**: `pocket-basics`
+
+- Widgets: await Pocket.widgets.set({template:"progress",title:"Water today",value:3,goal:8,unit:"cups",increment:1,accent:"#08AA7F"}). Users must add the host app's widget (find it under the host app's name) from the system widget gallery and select this app in widget settings. Widgets cannot be added automatically.
+  Templates: metric needs value; progress requires 0≤value≤goal and goal>0; checklist requires items:[{id:"a",title:"Buy milk",completed:false}], at most 8 unique IDs; timer requires startDate/endDate (ISO 8601 with time zone, maximum 8 hours). title required, subtitle/unit/accent optional. increment only for metric/progress and >0, enabling an increment button; checklist supports completing tasks directly.
+  await Pocket.widgets.get() returns {card,revision,generation,...}; card may be null. Data is shared; widget buttons can change it while the page is closed. On page entry/foreground read widgets.get() and refresh; never overwrite with stale localStorage. Update with await Pocket.widgets.set(card,{expectedRevision:revision,expectedGeneration:generation}); reread on conflict. Call only after the user explicitly enables the feature; do not repeatedly request permission on load. Catch errors in focus/visibilitychange reads. await Pocket.widgets.clear() clears the display.
+
+---

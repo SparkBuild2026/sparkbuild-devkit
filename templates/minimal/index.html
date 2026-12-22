@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Quick Counter</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --accent: #08aa7f;
+      --accent-ink: #ffffff;
+      --border: rgba(17, 24, 39, 0.08);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1419;
+        --surface: #182026;
+        --ink: #f3f4f6;
+        --muted: #9ca3af;
+        --border: rgba(255, 255, 255, 0.1);
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: var(--pocket-content-top, 20px) 20px calc(24px + var(--pocket-safe-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+    header p { margin: 0; color: var(--muted); font-size: 15px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+    .count {
+      font-size: 72px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      margin: 8px 0 28px;
+    }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button {
+      min-height: 52px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: transparent;
+    }
+    button:active { transform: scale(0.98); }
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+      background: currentColor;
+    }
+    .icon-plus {
+      -webkit-mask: url("assets/lucide/plus.svg") center / contain no-repeat;
+      mask: url("assets/lucide/plus.svg") center / contain no-repeat;
+    }
+    .icon-reset {
+      -webkit-mask: url("assets/lucide/rotate-ccw.svg") center / contain no-repeat;
+      mask: url("assets/lucide/rotate-ccw.svg") center / contain no-repeat;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Quick Counter</h1>
+      <p>Minimal SparkBuild starter template</p>
+    </header>
+
+    <section class="card" aria-live="polite">
+      <div class="count" id="countValue">0</div>
+      <div class="actions">
+        <button type="button" id="resetBtn">
+          <span class="icon icon-reset" aria-hidden="true"></span>
+          Reset
+        </button>
+        <button type="button" class="primary" id="addBtn">
+          <span class="icon icon-plus" aria-hidden="true"></span>
+          Count +1
+        </button>
+      </div>
+    </section>
+
+    <div></div>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "sparkbuild_quick_counter_v1";
+      var count = Number(localStorage.getItem(STORAGE_KEY) || "0") || 0;
+      var valueEl = document.getElementById("countValue");
+
+      function render() {
+        valueEl.textContent = String(count);
+        localStorage.setItem(STORAGE_KEY, String(count));
+      }
+
+      function tapFeedback() {
+        if (window.Pocket && window.Pocket.haptics && typeof window.Pocket.haptics.play === "function") {
+          window.Pocket.haptics.play("light").catch(function () {});
+        }
+      }
+
+      document.getElementById("addBtn").addEventListener("click", function () {
+        count += 1;
+        render();
+        tapFeedback();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        count = 0;
+        render();
+        tapFeedback();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
