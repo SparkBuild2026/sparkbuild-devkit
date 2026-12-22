@@ -1,6 +1,6 @@
 ---
 name: sparkbuild-miniapp
-description: Build, validate, and package SparkBuild (口袋小程序) mini-apps as directly importable .zip archives for SparkBuild on iOS and Android. Use whenever the user asks to create, edit, adapt, validate, or package a SparkBuild / PocketApps mini-app.
+description: Build, validate, and package SparkBuild mini-apps as directly importable .zip archives for SparkBuild on iOS and Android. Use whenever the user asks to configure SparkBuild development, or to create, edit, adapt, validate, or package a SparkBuild mini-app.
 ---
 
 # SparkBuild Mini-App Development Skill
@@ -37,7 +37,7 @@ Follow this exact loop every time:
 
 4. **Deliver clearly**
    - Provide the generated `.zip` file path (or download link in sandboxed chats).
-   - Summarize what the mini-app does, any native permissions it will request on device, and remind the user they can import the `.zip` in SparkBuild via **My Apps → + (Import Project) → Choose ZIP** (我的小程序 → 导入工程 → 选择 ZIP).
+   - Summarize what the mini-app does, any native permissions it will request on device, and remind the user they can import the `.zip` in SparkBuild via **My Apps → + → Import Project → Choose ZIP** (localized to the user's language).
 
 ---
 

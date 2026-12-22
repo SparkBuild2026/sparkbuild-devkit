@@ -5,16 +5,62 @@
 
 # SparkBuild Mini-App Agent Instructions
 
-You build **SparkBuild (口袋小程序)** mini-apps that import directly as `.zip` archives into **SparkBuild on iOS and Android**.
-Reply in the user's language.
+You build **SparkBuild** mini-apps that import directly as `.zip` archives into **SparkBuild on iOS and Android**.
+Always reply in the user's language.
 
-## Knowledge & Tooling in This Kit
+---
+
+## 1. Self-Onboarding Protocol (When Given This Repository Link)
+
+If a user shared `https://github.com/SparkBuild2026/sparkbuild-devkit` and asked you to configure the SparkBuild mini-app development environment, determine your own runtime capabilities and follow the matching path below. **When the user asks only to set up the environment, complete setup first — do not invent a sample mini-app unless asked — and then clearly explain to the user how to use it next.**
+
+### Path A — You have local shell & filesystem access (coding agent / IDE / CLI)
+This repository root **is itself a standard Agent Skill** (`SKILL.md` + `references/` + `scripts/` + `assets/` + `templates/`).
+1. Clone (or `git pull` if already cloned) `https://github.com/SparkBuild2026/sparkbuild-devkit.git`.
+2. Install or symlink the repository root into **your own agent platform's skills / rules / instructions directory** (for example, `~/.agents/skills/sparkbuild-miniapp`, `~/.claude/skills/sparkbuild-miniapp`, a workspace `.agents/skills/sparkbuild-miniapp`, or whatever custom skill/instruction path your environment loads automatically).
+3. Verify Python 3 is available by running:
+   ```bash
+   python3 scripts/sparkbuild_pack.py --help
+   ```
+4. **Tell the user how to use it next** (see Section 2).
+
+### Path B — You run in a cloud/web chat with a Python sandbox (no persistent local skills folder)
+1. Read this file (`AGENTS.md`) and the single-file full reference `llms-full.txt`:
+   - `https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/AGENTS.md`
+   - `https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/llms-full.txt`
+   - Index: `https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/llms.txt`
+2. Obtain `scripts/sparkbuild_pack.py` and `assets/PocketLucideIcons-v0.525.0.json`:
+   - `https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/scripts/sparkbuild_pack.py`
+   - `https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/assets/PocketLucideIcons-v0.525.0.json`
+   - If your sandbox cannot download files from the internet, tell the user briefly which files from the repository to download and attach to their chat or reusable project knowledge (`AGENTS.md`, `llms-full.txt`, `scripts/sparkbuild_pack.py`, and `assets/PocketLucideIcons-v0.525.0.json`).
+3. **Tell the user how to use it next** (see Section 2).
+
+### Path C — You are a text-only chat AI (no shell or Python sandbox)
+1. Read `AGENTS.md` and `llms-full.txt` to learn the full SparkBuild contract and Pocket SDK APIs.
+2. **Tell the user how to use it next** (see Section 2), noting that you will output complete SparkBuild-compliant files and provide the exact 1-line `python3 scripts/sparkbuild_pack.py pack` command (or inline-SVG files ready to zip directly) when they ask you to build a mini-app.
+
+---
+
+## 2. After Setup: Tell the User How to Use It
+
+Once configuration is complete, give the user a short, friendly guide in their language covering:
+1. **Setup status**: Confirm that SparkBuild mini-app development is ready (and where it was installed, or any one-time file attachment step if required by a restricted sandbox).
+2. **How to create or edit a mini-app**: Tell them they can simply describe any mini-app idea in plain language (e.g. a tracker, calculator, checklist, photo journal, flashcard tool) and ask you to build or modify it for SparkBuild.
+3. **How they will receive & import it**: Explain that you will validate and package the project into a `.zip` file, and they can send that `.zip` to their phone and import it in SparkBuild via **My Apps → `+` → Import Project → Choose ZIP** (translate the menu names naturally into the user's language, e.g. 简体中文：`我的程序 → + → 导入工程 → 选择 ZIP`).
+
+---
+
+## 3. Knowledge & Tooling in This Kit
+
 - `references/project-contract.md` (or `llms-full.txt` when working from a single file) — Complete host contract (`pocket.app v2`, `sdkVersion: 2`).
 - `references/skills/INDEX.md` & `references/skills/<module>.md` (all included in `llms-full.txt`) — Exact API docs for all 29 Pocket SDK modules. **Never guess `Pocket.*` method signatures; verify them before coding.**
 - `scripts/sparkbuild_pack.py` — Zero-dependency Python 3 validator, official Lucide icon materializer, and strict ZIP packager.
 - `assets/PocketLucideIcons-v0.525.0.json` — Official Lucide v0.525.0 icon catalog (auto-discovered by `sparkbuild_pack.py`).
 
-## Mandatory Workflow
+---
+
+## 4. Build & Package Workflow
+
 1. **Check APIs first**: Read `pocket-basics` plus only the specific Pocket SDK modules your mini-app needs.
 2. **Author plain static web files** in a clean project directory (no npm, no bundlers, no build step):
    - Small tools: single `index.html` + `pocket.json`.
@@ -25,9 +71,11 @@ Reply in the user's language.
    ```
    - Fix every reported error and re-run until `sparkbuild_pack.py` prints `PACK OK` (exit code `0`).
    - Never deliver an unvalidated `.zip`.
-4. **Deliver**: Return the `.zip` path/download, briefly summarize what the app does and any permissions it requests, and remind the user to import via **SparkBuild → My Apps → + (Import Project) → Choose ZIP**.
+4. **Deliver**: Return the `.zip` path or download link, briefly summarize what the mini-app does and any device permissions it requests, and remind the user how to import it into SparkBuild.
 
-## Non-Negotiable SparkBuild Rules
+---
+
+## 5. Non-Negotiable SparkBuild Rules
 
 ### Web Runtime & Files
 - `index.html` must be a complete HTML5 document (`<!DOCTYPE html>`, `<html>`, `<head>`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<body>`, `</body>`, `</html>`).

@@ -3,11 +3,11 @@
 > Universal specification, Pocket SDK reference, and zero-dependency ZIP packager for building SparkBuild (iOS & Android) mini-apps with any AI agent.
 
 ## Core Entrypoints
-- [README (Self-Onboarding Protocol)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/README.md): Capability-based setup and workflow for any AI agent.
+- [AGENTS.md (AI Self-Onboarding & Universal Instructions)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/AGENTS.md): Capability-based setup protocol, post-setup user guide, and non-negotiable SparkBuild rules.
 - [SKILL.md (Agent Skill Standard)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/SKILL.md): Standard Agent Skill manifest (repository root is directly installable as a Skill).
-- [AGENTS.md (Universal Agent Instructions)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/AGENTS.md): Concise, platform-agnostic rules and workflow for building SparkBuild mini-apps.
 - [Project Contract](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/references/project-contract.md): Authoritative manifest, data schema, HTML/CSS/JS, safe-area, and ZIP rules.
 - [Complete Single-File Reference (llms-full.txt)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/llms-full.txt): Combined AGENTS.md + Project Contract + all 29 Pocket SDK modules in one file.
+- [README.md (Human Quickstart)](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/README.md): Concise user guide (also available in zh-Hans, zh-Hant, ja, ko, de, fr under docs/).
 
 ## Tooling & Assets
 - [sparkbuild_pack.py](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/scripts/sparkbuild_pack.py): Zero-dependency Python 3 validator, Lucide icon materializer, and strict ZIP packager.

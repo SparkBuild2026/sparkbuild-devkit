@@ -43,6 +43,12 @@ class SparkBuildDevKitTests(unittest.TestCase):
     def test_universal_entrypoints_and_assets_present(self) -> None:
         for rel in (
             "README.md",
+            "docs/README.zh-Hans.md",
+            "docs/README.zh-Hant.md",
+            "docs/README.ja.md",
+            "docs/README.ko.md",
+            "docs/README.de.md",
+            "docs/README.fr.md",
             "SKILL.md",
             "AGENTS.md",
             "llms.txt",
@@ -58,11 +64,21 @@ class SparkBuildDevKitTests(unittest.TestCase):
             path = DEVKIT_DIR / rel
             self.assertTrue(path.is_file(), f"Missing required file: {rel}")
 
-        # Ensure no unexpanded placeholders leaked into generated docs
-        for doc in (DEVKIT_DIR / "llms-full.txt", *(DEVKIT_DIR / "references" / "skills").glob("*.md")):
+        # Ensure no unexpanded placeholders or retired brand names leaked into docs
+        text_files = [
+            DEVKIT_DIR / "README.md",
+            DEVKIT_DIR / "SKILL.md",
+            DEVKIT_DIR / "AGENTS.md",
+            DEVKIT_DIR / "llms.txt",
+            DEVKIT_DIR / "llms-full.txt",
+            *(DEVKIT_DIR / "docs").glob("*.md"),
+            *(DEVKIT_DIR / "references").rglob("*.md"),
+        ]
+        for doc in text_files:
             text = doc.read_text(encoding="utf-8")
             self.assertNotIn("{{data.", text, f"Unexpanded placeholder in {doc}")
             self.assertNotIn("{{icons.", text, f"Unexpanded placeholder in {doc}")
+            self.assertNotIn("口袋小", text, f"Retired brand name found in {doc}")
 
     def test_init_and_pack_minimal_and_data_templates(self) -> None:
         for template in ("minimal", "data"):
