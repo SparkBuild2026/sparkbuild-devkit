@@ -25,6 +25,7 @@ Python 3.9+ 필요 (표준 라이브러리만 사용):
 
 ```bash
 python3 scripts/sparkbuild_pack.py init ./my-app --name "My App" --template data
+python3 scripts/sparkbuild_preview.py ./my-app --open        # 실시간 라이브 프리뷰 (--lan 으로 모바일 QR 지원)
 python3 scripts/sparkbuild_pack.py validate ./my-app
 python3 scripts/sparkbuild_pack.py pack ./my-app -o ./My-App.zip
 ```

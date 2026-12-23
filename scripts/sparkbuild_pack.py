@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import io
 import json
 import math
 import os
@@ -1234,15 +1235,15 @@ def safe_zip_filename(title: str) -> str:
     return (cleaned or "SparkBuild-App") + ".zip"
 
 
-def write_strict_zip(files: Sequence[ProjectFile], output_path: Path) -> None:
+def build_strict_zip_bytes(files: Sequence[ProjectFile]) -> bytes:
     """
-    Write a standards-compliant ZIP matching SparkBuild iOS's strict parser:
+    Build a standards-compliant ZIP in memory matching SparkBuild iOS's strict parser:
     - UTF-8 POSIX paths, sorted deterministically
     - Deflate when smaller, Store otherwise
     - Regular file external attributes (0100644), no encryption, no data descriptor mismatch
     """
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(output_path, mode="w") as zf:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, mode="w") as zf:
         for f in sorted(files, key=lambda item: item.path):
             raw = f.data
             compressed = zlib.compress(raw, level=9)[2:-4]  # raw deflate stream
@@ -1253,6 +1254,13 @@ def write_strict_zip(files: Sequence[ProjectFile], output_path: Path) -> None:
             info.create_system = 3  # Unix
             info.external_attr = 0o100644 << 16
             zf.writestr(info, raw, compress_type=compress_type, compresslevel=9 if compress_type == zipfile.ZIP_DEFLATED else None)
+    return buf.getvalue()
+
+
+def write_strict_zip(files: Sequence[ProjectFile], output_path: Path) -> None:
+    """Write a standards-compliant SparkBuild ZIP archive to disk."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_bytes(build_strict_zip_bytes(files))
 
 
 # ---------------------------------------------------------------------------

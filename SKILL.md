@@ -23,7 +23,15 @@ Follow this exact loop every time:
    - Do **not** introduce npm, bundlers, TypeScript compilation, or ES modules.
    - Do **not** create `pocket-runtime/` or `pocket.info.json` (both are host-reserved).
 
-3. **Validate & package with `sparkbuild_pack.py` (mandatory)**
+3. **Live-preview while iterating (local desktop environments, optional but recommended)**
+   - Run the zero-dependency live-reload preview workbench whenever iterating on UI, layout, safe areas, or `Pocket.*` interactions locally:
+     ```bash
+     python3 scripts/sparkbuild_preview.py <project_dir> --open
+     # Add --lan to print a Wi-Fi QR code for live preview on your phone's browser
+     ```
+   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), simulates iPhone/Android/iPad frames + SparkBuild's top-right capsule + Safe Area guides, runs live validation, mocks native capabilities interactively, and exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors.
+
+4. **Validate & package with `sparkbuild_pack.py` (mandatory)**
    - Always run the bundled validator/packager before delivering:
      ```bash
      python3 scripts/sparkbuild_pack.py pack <project_dir> -o <AppName>.zip
@@ -35,7 +43,7 @@ Follow this exact loop every time:
      - produces a strict-parser-compatible `.zip` ready to import into SparkBuild.
    - If `sparkbuild_pack.py` exits non-zero, **fix every reported issue and re-run until exit code 0**. Never deliver an unvalidated `.zip`.
 
-4. **Deliver clearly**
+5. **Deliver clearly**
    - Provide the generated `.zip` file path (or download link in sandboxed chats).
    - Summarize what the mini-app does, any native permissions it will request on device, and remind the user they can import the `.zip` in SparkBuild via **My Apps → + → Import Project → Choose ZIP** (localized to the user's language).
 

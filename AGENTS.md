@@ -50,7 +50,9 @@ Once configuration is complete, give the user a short, friendly guide in their l
 - `references/project-contract.md` (or `llms-full.txt` when working from a single file) — Complete host contract (`pocket.app v2`, `sdkVersion: 2`).
 - `references/skills/INDEX.md` & `references/skills/<module>.md` (all included in `llms-full.txt`) — Exact API docs for all 29 Pocket SDK modules. **Never guess `Pocket.*` method signatures; verify them before coding.**
 - `scripts/sparkbuild_pack.py` — Zero-dependency Python 3 validator, official Lucide icon materializer, and strict ZIP packager.
-- `assets/PocketLucideIcons-v0.525.0.json` — Official Lucide v0.525.0 icon catalog (auto-discovered by `sparkbuild_pack.py`).
+- `scripts/sparkbuild_preview.py` — Zero-dependency local live-reload preview workbench (Path A local environments only: device frames, SparkBuild capsule & safe-area guides, live validation, official `Pocket.data` IndexedDB runtime, interactive native mocks, console/SDK inspector, LAN QR mobile preview, and one-click ZIP export).
+- `assets/PocketLucideIcons-v0.525.0.json` — Official Lucide v0.525.0 icon catalog (auto-discovered by `sparkbuild_pack.py` and `sparkbuild_preview.py`).
+- `assets/pocket-browser-runtime.js` — Official SparkBuild browser runtime synced from host sources (used automatically by `sparkbuild_preview.py`).
 
 ---
 
@@ -60,13 +62,19 @@ Once configuration is complete, give the user a short, friendly guide in their l
 2. **Author plain static web files** in a clean project directory (no npm, no bundlers, no build step):
    - Small tools: single `index.html` + `pocket.json`.
    - Larger apps (~500+ lines): split into ordinary relative files (`index.html`, `styles.css`, `app.js`, `data/schema.json`).
-3. **Validate & package with `sparkbuild_pack.py`** (whenever Python execution is available):
+3. **Live-preview during local iteration (Path A, optional)**:
+   ```bash
+   python3 scripts/sparkbuild_preview.py <project_dir> --open
+   # Add --lan for a Wi-Fi QR code to preview on a phone browser
+   ```
+   - Source files stay untouched; edits auto-reload in the workbench with real Safe Area / capsule overlays, live validation, and mock native APIs. Runtime errors can be inspected at `GET /__sparkbuild__/logs` or mirrored with `--log-file`.
+4. **Validate & package with `sparkbuild_pack.py`** (whenever Python execution is available):
    ```bash
    python3 scripts/sparkbuild_pack.py pack <project_dir> -o <AppName>.zip
    ```
    - Fix every reported error and re-run until `sparkbuild_pack.py` prints `PACK OK` (exit code `0`).
    - Never deliver an unvalidated `.zip`.
-4. **Deliver**: Return the `.zip` path or download link, briefly summarize what the mini-app does and any device permissions it requests, and remind the user how to import it into SparkBuild.
+5. **Deliver**: Return the `.zip` path or download link, briefly summarize what the mini-app does and any device permissions it requests, and remind the user how to import it into SparkBuild.
 
 ---
 

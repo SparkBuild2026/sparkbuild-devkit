@@ -11,7 +11,9 @@
 
 ## Tooling & Assets
 - [sparkbuild_pack.py](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/scripts/sparkbuild_pack.py): Zero-dependency Python 3 validator, Lucide icon materializer, and strict ZIP packager.
+- [sparkbuild_preview.py](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/scripts/sparkbuild_preview.py): Zero-dependency local live-reload preview workbench with device frames, SparkBuild capsule overlay, live validator, Pocket.data inspector, mock native bridge, and LAN QR preview.
 - [contract.json](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/assets/contract.json): Machine-readable SparkBuild v2 runtime contract.
+- [pocket-browser-runtime.js](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/assets/pocket-browser-runtime.js): Official SparkBuild browser runtime synced from host sources (Pocket.data IndexedDB + Pocket SDK + document loader).
 - [PocketLucideIcons-v0.525.0.json](https://raw.githubusercontent.com/SparkBuild2026/sparkbuild-devkit/main/assets/PocketLucideIcons-v0.525.0.json): Official Lucide v0.525.0 SVG catalog (ISC license).
 
 ## Pocket SDK Modules

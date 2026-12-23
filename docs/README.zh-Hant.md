@@ -25,6 +25,7 @@
 
 ```bash
 python3 scripts/sparkbuild_pack.py init ./my-app --name "我的工具" --template data
+python3 scripts/sparkbuild_preview.py ./my-app --open        # 即時熱重載預覽工作台（加 --lan 支援手機掃碼）
 python3 scripts/sparkbuild_pack.py validate ./my-app
 python3 scripts/sparkbuild_pack.py pack ./my-app -o ./我的工具.zip
 ```
