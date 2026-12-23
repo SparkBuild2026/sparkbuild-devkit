@@ -588,6 +588,7 @@ class PreviewState:
         self.warnings: List[sp.Issue] = []
 
         self.runtime_js = self._load_official_runtime_js()
+        self.i18n_js = (PREVIEW_ASSETS_DIR / "i18n.js").read_text(encoding="utf-8")
         self.bridge_js = (PREVIEW_ASSETS_DIR / "bridge.js").read_text(encoding="utf-8")
         self.workbench_html = (PREVIEW_ASSETS_DIR / "workbench.html").read_text(encoding="utf-8")
 
@@ -814,6 +815,8 @@ class PreviewState:
                 f"window.__sparkbuildPreview = {ctx_json};\n"
                 + self.runtime_js
                 + "\n"
+                + self.i18n_js
+                + "\n"
                 + self.bridge_js
                 + "\n"
             )
@@ -1020,6 +1023,10 @@ class PreviewRequestHandler(http.server.BaseHTTPRequestHandler):
 
         if path == "/__sparkbuild__/bootstrap.js":
             self._send_bytes(200, self.state.render_bootstrap_js(), "text/javascript; charset=utf-8")
+            return
+
+        if path == "/__sparkbuild__/i18n.js":
+            self._send_bytes(200, self.state.i18n_js.encode("utf-8"), "text/javascript; charset=utf-8")
             return
 
         if path == "/__sparkbuild__/meta":

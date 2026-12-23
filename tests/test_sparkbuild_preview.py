@@ -37,6 +37,7 @@ class SparkBuildPreviewTests(unittest.TestCase):
         for rel in (
             "scripts/sparkbuild_preview.py",
             "scripts/preview/workbench.html",
+            "scripts/preview/i18n.js",
             "scripts/preview/bridge.js",
             "scripts/preview/bezels/iphone-18-pro.png",
             "scripts/preview/bezels/pixel-10-pro.png",
@@ -139,12 +140,20 @@ class SparkBuildPreviewTests(unittest.TestCase):
                     self.assertIn("<svg", svg_txt)
                 self.assertFalse((project_dir / "assets" / "lucide" / "plus.svg").exists())
 
-                # 4. Dynamic bootstrap.js includes official runtime + preview bridge
+                # 4. Dynamic bootstrap.js & i18n.js include official runtime + i18n + preview bridge
+                with urllib.request.urlopen(f"{base}/__sparkbuild__/i18n.js") as resp:
+                    self.assertEqual(resp.status, 200)
+                    i18n_js = resp.read().decode("utf-8")
+                    self.assertIn("__sparkbuildPreviewI18n", i18n_js)
+                    for lang in ("en", "zh-Hans", "zh-Hant", "ja", "ko", "de", "fr"):
+                        self.assertIn(lang, i18n_js)
+
                 with urllib.request.urlopen(f"{base}/__sparkbuild__/bootstrap.js") as resp:
                     self.assertEqual(resp.status, 200)
                     boot_js = resp.read().decode("utf-8")
                     self.assertIn("window.__pocketAutoBoot = false;", boot_js)
                     self.assertIn("window.__sparkbuildRuntime", boot_js)
+                    self.assertIn("__sparkbuildPreviewI18n", boot_js)
                     self.assertIn("__sparkbuildPreviewBridgeInstalled", boot_js)
                     self.assertIn("nativeRequired", boot_js)
                     self.assertNotIn("mockNativeCall", boot_js)

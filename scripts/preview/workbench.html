@@ -1008,48 +1008,48 @@
           <div class="app-title" id="appTitle">SparkBuild Preview</div>
           <div class="status-line">
             <span class="dot" id="connDot"></span>
-            <span id="connText">Connecting…</span>
+            <span id="connText" data-i18n="connecting">Connecting…</span>
           </div>
         </div>
       </div>
 
       <div class="topbar-center">
         <div class="device-bar" id="deviceBar" role="tablist" aria-label="Simulator viewport">
-          <span class="device-bar-label" aria-hidden="true">Simulator</span>
+          <span class="device-bar-label" aria-hidden="true" data-i18n="simulator">Simulator</span>
           <button class="seg-btn active" data-device="iphone">iPhone</button>
           <button class="seg-btn" data-device="android">Android</button>
           <button class="seg-btn" data-device="ipad">iPad</button>
           <button class="seg-btn" data-device="desktop">Desktop</button>
         </div>
 
-        <button class="btn-real-device" id="btnLan" type="button" title="Scan QR in SparkBuild to install on a real phone">
+        <button class="btn-real-device" id="btnLan" type="button" data-i18n-title="realDeviceTooltip" title="Scan QR in SparkBuild to install on a real phone">
           <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="2" width="4.5" height="4.5" rx="0.8"/>
             <rect x="9.5" y="2" width="4.5" height="4.5" rx="0.8"/>
             <rect x="2" y="9.5" width="4.5" height="4.5" rx="0.8"/>
             <path d="M9.5 9.5h1.8v1.8H9.5zM13.2 9.5H14M13.2 12v2M9.5 13.5h2"/>
           </svg>
-          <span>Real Device</span>
+          <span data-i18n="realDevice">Real Device</span>
           <span class="lan-dot" aria-hidden="true"></span>
         </button>
       </div>
 
       <div class="actions">
-        <button class="btn icon-only" id="btnRotate" title="Toggle Portrait / Landscape">↻</button>
-        <button class="btn icon-only" id="btnTheme" title="Switch Workbench Light / Dark theme">◐</button>
-        <button class="btn" id="btnReload" title="Reload preview frame">Reload</button>
-        <button class="btn" id="btnInspector" title="Toggle Inspector Panel">Inspector</button>
-        <button class="btn primary" id="btnExport">Export ZIP</button>
+        <button class="btn icon-only" id="btnRotate" data-i18n-title="rotateTooltip" title="Toggle Portrait / Landscape">↻</button>
+        <button class="btn icon-only" id="btnTheme" data-i18n-title="themeTooltip" title="Switch Workbench Light / Dark theme">◐</button>
+        <button class="btn" id="btnReload" data-i18n="reload" data-i18n-title="reloadTooltip" title="Reload preview frame">Reload</button>
+        <button class="btn" id="btnInspector" data-i18n="inspector" data-i18n-title="inspectorTooltip" title="Toggle Inspector Panel">Inspector</button>
+        <button class="btn primary" id="btnExport" data-i18n="exportZip">Export ZIP</button>
       </div>
     </header>
 
     <div class="validator-ribbon" id="validatorRibbon">
       <div class="ribbon-left">
-        <span class="pill ok" id="ribbonPill">Checking…</span>
-        <span class="ribbon-summary" id="ribbonSummary">Scanning project files…</span>
+        <span class="pill ok" id="ribbonPill" data-i18n="checking">Checking…</span>
+        <span class="ribbon-summary" id="ribbonSummary" data-i18n="scanningFiles">Scanning project files…</span>
       </div>
       <div class="ribbon-right">
-        <button class="btn" id="btnCopyIssues" style="display:none">Copy Errors for AI</button>
+        <button class="btn" id="btnCopyIssues" style="display:none" data-i18n="copyErrorsForAI">Copy Errors for AI</button>
       </div>
     </div>
 
@@ -1069,11 +1069,11 @@
               <div class="sb-capsule" id="sbCapsule" aria-label="SparkBuild Host Capsule">
                 <button id="capMenuBtn" title="SparkBuild Capsule Menu">⋯</button>
                 <span class="cap-sep"></span>
-                <button id="capCloseBtn" title="Reload Mini-App">✕</button>
+                <button id="capCloseBtn" data-i18n-title="capsuleReload" title="Reload Mini-App">✕</button>
               </div>
               <div class="capsule-menu" id="capsuleMenu">
-                <button data-cap-act="reload">Reload Mini-App <span>↻</span></button>
-                <button data-cap-act="clearData">Clear Sample Data <span>⌫</span></button>
+                <button data-cap-act="reload"><span data-i18n="capsuleReload">Reload Mini-App</span> <span>↻</span></button>
+                <button data-cap-act="clearData"><span data-i18n="capsuleClearData">Clear Sample Data</span> <span>⌫</span></button>
               </div>
               <iframe class="app-iframe" id="appFrame" src="/app/" title="SparkBuild Mini-App Preview"></iframe>
               <div class="home-indicator" id="homeIndicator"></div>
@@ -1087,25 +1087,25 @@
 
       <aside class="inspector" id="inspector">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="validator">Validator <span class="tab-badge ok" id="badgeValidator">0</span></button>
-          <button class="tab-btn" data-tab="sdk">Pocket SDK <span class="tab-badge" id="badgeSdk">0</span></button>
-          <button class="tab-btn" data-tab="data">Data <span class="tab-badge" id="badgeData">0</span></button>
-          <button class="tab-btn" data-tab="console">Console <span class="tab-badge" id="badgeConsole">0</span></button>
+          <button class="tab-btn active" data-tab="validator"><span data-i18n="tabValidator">Validator</span> <span class="tab-badge ok" id="badgeValidator">0</span></button>
+          <button class="tab-btn" data-tab="sdk"><span data-i18n="tabSdk">Pocket SDK</span> <span class="tab-badge" id="badgeSdk">0</span></button>
+          <button class="tab-btn" data-tab="data"><span data-i18n="tabData">Data</span> <span class="tab-badge" id="badgeData">0</span></button>
+          <button class="tab-btn" data-tab="console"><span data-i18n="tabConsole">Console</span> <span class="tab-badge" id="badgeConsole">0</span></button>
         </div>
 
         <!-- Tab 1: Validator -->
         <div class="tab-panel active" id="panel-validator">
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Host Rules Validation</span>
-              <button class="btn" id="btnCopyIssues2" style="padding:3px 8px;font-size:11px">Copy for AI</button>
+              <span class="section-title" data-i18n="hostRulesValidation">Host Rules Validation</span>
+              <button class="btn" id="btnCopyIssues2" style="padding:3px 8px;font-size:11px" data-i18n="copyForAI">Copy for AI</button>
             </div>
-            <div id="issuesList"><div class="empty-state">No issues detected. Ready to import into SparkBuild!</div></div>
+            <div id="issuesList"><div class="empty-state" data-i18n="noIssuesYet">No issues detected. Ready to import into SparkBuild!</div></div>
           </div>
 
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Launcher Icon & Manifest</span>
+              <span class="section-title" data-i18n="launcherIconAndManifest">Launcher Icon & Manifest</span>
             </div>
             <div class="launcher-icon-row" id="launcherIconRow">
               <div class="launcher-icon-preview" id="launcherIconPreview"></div>
@@ -1120,7 +1120,7 @@
 
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Project Files</span>
+              <span class="section-title" data-i18n="projectFiles">Project Files</span>
               <span class="tab-badge" id="fileCountBadge">0</span>
             </div>
             <div class="file-chips" id="filesList"></div>
@@ -1131,27 +1131,43 @@
         <div class="tab-panel" id="panel-sdk">
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Preview Settings</span>
+              <span class="section-title" data-i18n="previewSettings">Preview Settings</span>
             </div>
             <div class="toggle-row">
               <div>
-                <label for="selAppScheme">App Color Scheme</label>
-                <div class="toggle-sub">Simulate light/dark preference hint.</div>
+                <label for="selAppScheme" data-i18n="appColorScheme">App Color Scheme</label>
+                <div class="toggle-sub" data-i18n="appColorSchemeSub">Simulate light/dark preference hint.</div>
               </div>
               <select class="mini-select" id="selAppScheme">
-                <option value="auto">Auto</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
+                <option value="auto" data-i18n="schemeAuto">Auto</option>
+                <option value="light" data-i18n="schemeLight">Light</option>
+                <option value="dark" data-i18n="schemeDark">Dark</option>
+              </select>
+            </div>
+            <div class="toggle-row">
+              <div>
+                <label for="selWorkbenchLang" data-i18n="workbenchLanguage">Language</label>
+                <div class="toggle-sub" data-i18n="workbenchLanguageSub">Defaults to browser language.</div>
+              </div>
+              <select class="mini-select" id="selWorkbenchLang">
+                <option value="auto" data-i18n="langAutoBrowser">Auto (Browser)</option>
+                <option value="en">English</option>
+                <option value="zh-Hans">简体中文</option>
+                <option value="zh-Hant">繁體中文</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
               </select>
             </div>
           </div>
 
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Native Capabilities</span>
-              <button class="btn" id="btnOpenLanFromSdk" style="padding:3px 8px;font-size:11px">Real Device QR</button>
+              <span class="section-title" data-i18n="nativeCapabilities">Native Capabilities</span>
+              <button class="btn" id="btnOpenLanFromSdk" style="padding:3px 8px;font-size:11px" data-i18n="realDeviceQr">Real Device QR</button>
             </div>
-            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;margin-bottom:8px">
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;margin-bottom:8px" data-i18n="nativeCapabilitiesNote">
               Native phone APIs are not mocked in desktop preview. Triggering them prompts to install and test on a real phone in SparkBuild.
             </div>
             <div class="file-chips" id="nativeCapsList"></div>
@@ -1159,10 +1175,10 @@
 
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Recent Pocket.* Calls</span>
-              <button class="btn" id="btnClearCalls" style="padding:3px 8px;font-size:11px">Clear</button>
+              <span class="section-title" data-i18n="recentSdkCalls">Recent Pocket.* Calls</span>
+              <button class="btn" id="btnClearCalls" style="padding:3px 8px;font-size:11px" data-i18n="clear">Clear</button>
             </div>
-            <div id="sdkCallsList"><div class="empty-state">Interact with your mini-app to inspect Pocket.* calls here.</div></div>
+            <div id="sdkCallsList"><div class="empty-state" data-i18n="noSdkCallsYet">Interact with your mini-app to inspect Pocket.* calls here.</div></div>
           </div>
         </div>
 
@@ -1170,33 +1186,33 @@
         <div class="tab-panel" id="panel-data">
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Pocket.data (IndexedDB)</span>
+              <span class="section-title" data-i18n="dataTitle">Pocket.data (IndexedDB)</span>
               <div style="display:flex;gap:5px">
-                <button class="btn" id="btnRefreshData" style="padding:3px 8px;font-size:11px">Refresh</button>
-                <button class="btn" id="btnClearData" style="padding:3px 8px;font-size:11px;color:var(--danger)">Clear</button>
+                <button class="btn" id="btnRefreshData" style="padding:3px 8px;font-size:11px" data-i18n="refresh">Refresh</button>
+                <button class="btn" id="btnClearData" style="padding:3px 8px;font-size:11px;color:var(--danger)" data-i18n="clear">Clear</button>
               </div>
             </div>
             <div id="dataSummary" class="kv-list"></div>
           </div>
-          <div id="dataEntitiesMount"><div class="empty-state">No data/schema.json detected in this project.</div></div>
+          <div id="dataEntitiesMount"><div class="empty-state" data-i18n="noSchemaInProject">No data/schema.json detected in this project.</div></div>
         </div>
 
         <!-- Tab 4: Console -->
         <div class="tab-panel" id="panel-console">
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Live Runtime Console</span>
+              <span class="section-title" data-i18n="liveRuntimeConsole">Live Runtime Console</span>
               <div style="display:flex;gap:5px">
                 <select class="mini-select" id="logFilter">
-                  <option value="all">All</option>
-                  <option value="error">Errors</option>
-                  <option value="warn">Warnings</option>
+                  <option value="all" data-i18n="filterAll">All</option>
+                  <option value="error" data-i18n="filterErrors">Errors</option>
+                  <option value="warn" data-i18n="filterWarnings">Warnings</option>
                 </select>
-                <button class="btn" id="btnCopyLogs" style="padding:3px 8px;font-size:11px">Copy for AI</button>
-                <button class="btn" id="btnClearLogs" style="padding:3px 8px;font-size:11px">Clear</button>
+                <button class="btn" id="btnCopyLogs" style="padding:3px 8px;font-size:11px" data-i18n="copyForAI">Copy for AI</button>
+                <button class="btn" id="btnClearLogs" style="padding:3px 8px;font-size:11px" data-i18n="clear">Clear</button>
               </div>
             </div>
-            <div id="consoleList"><div class="empty-state">No console output yet.</div></div>
+            <div id="consoleList"><div class="empty-state" data-i18n="noConsoleOutput">No console output yet.</div></div>
           </div>
         </div>
       </aside>
@@ -1206,8 +1222,8 @@
   <!-- Native Phone Capability Notice Modal -->
   <div class="modal-overlay" id="nativeModal">
     <div class="modal-card">
-      <div class="modal-eyebrow">Native Phone Capability</div>
-      <h2 id="nativeModalTitle">Please Test on a Real Device</h2>
+      <div class="modal-eyebrow" data-i18n="nativeModalEyebrow">Native Phone Capability</div>
+      <h2 id="nativeModalTitle" data-i18n="nativeModalDefaultTitle">Please Test on a Real Device</h2>
       <div class="native-cap-chip" id="nativeModalChip">Native Capability</div>
       <p id="nativeModalDesc">This feature uses a native phone capability that is not simulated on desktop. Install this mini-app in SparkBuild on your phone to test it on a real device.</p>
       <div class="native-qr-wrap" id="nativeQrWrap">
@@ -1215,8 +1231,8 @@
         <div class="native-qr-hint" id="nativeQrHint">On the same Wi-Fi, open SparkBuild → <strong>My Apps → + → Scan QR Code</strong></div>
       </div>
       <div class="modal-actions">
-        <button class="btn" id="btnNativeCopyLink" type="button">Copy Install Link</button>
-        <button class="btn primary" id="btnCloseNative" type="button">Got it</button>
+        <button class="btn" id="btnNativeCopyLink" type="button" data-i18n="copyInstallLink">Copy Install Link</button>
+        <button class="btn primary" id="btnCloseNative" type="button" data-i18n="gotIt">Got it</button>
       </div>
     </div>
   </div>
@@ -1224,29 +1240,30 @@
   <!-- Real Phone LAN Install Modal -->
   <div class="modal-overlay" id="lanModal">
     <div class="modal-card">
-      <h2>Install on SparkBuild</h2>
+      <h2 data-i18n="lanModalTitle">Install on SparkBuild</h2>
       <p id="lanDescription">On the same Wi-Fi, open SparkBuild on your phone → <strong>My Apps → + → Scan QR Code</strong> to install this mini-app directly.</p>
       <div class="qr-box" id="qrMount"></div>
-      <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px">SparkBuild LAN Install Link</div>
+      <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px" data-i18n="lanInstallLinkLabel">SparkBuild LAN Install Link</div>
       <div class="url-copy">
         <input type="text" id="lanNativeUrl" readonly>
-        <button class="btn" id="btnCopyNativeUrl">Copy</button>
+        <button class="btn" id="btnCopyNativeUrl" data-i18n="copy">Copy</button>
       </div>
       <div id="lanBrowserWrap" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-        <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px">Mobile Browser Preview URL (Optional)</div>
+        <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px" data-i18n="mobilePreviewUrlLabel">Mobile Browser Preview URL (Optional)</div>
         <div class="url-copy">
           <input type="text" id="lanBrowserUrl" readonly>
-          <button class="btn" id="btnCopyLanUrl">Copy</button>
+          <button class="btn" id="btnCopyLanUrl" data-i18n="copy">Copy</button>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:10px">
-        <button class="btn primary" id="btnCloseLan">Done</button>
+        <button class="btn primary" id="btnCloseLan" data-i18n="done">Done</button>
       </div>
     </div>
   </div>
 
   <div class="toast-copy" id="toastCopy">Copied!</div>
 
+  <script src="/__sparkbuild__/i18n.js"></script>
   <script>
     (function () {
       var DEVICES = {
@@ -1291,22 +1308,59 @@
         device: 'iphone',
         landscape: false,
         theme: 'dark',
-        inspectorOpen: true
+        inspectorOpen: true,
+        lang: 'auto'
       }, loadJson(UI_KEY, {}));
       if (!DEVICES[uiState.device]) uiState.device = 'iphone';
 
       var previewConfig = Object.assign({
+        lang: 'auto',
         insets: {}
       }, loadJson(CONFIG_KEY, {}));
+      previewConfig.lang = uiState.lang || 'auto';
+
+      var i18n = window.__sparkbuildPreviewI18n;
+      function activeLang() {
+        return i18n ? i18n.resolveLang(uiState.lang) : 'en';
+      }
+      function t(key, vars) {
+        return i18n ? i18n.t(activeLang(), key, vars) : key;
+      }
+      function capLabel(key) {
+        return i18n ? i18n.capabilityLabel(activeLang(), key) : (key || 'Native Capability');
+      }
 
       var meta = null;
       var sdkCalls = [];
       var logs = [];
       var dataSnapshot = null;
       var currentRevision = '';
+      var lastNativeModalInfo = null;
 
       var $ = function (id) { return document.getElementById(id); };
       var appFrame = $('appFrame');
+
+      function applyI18n() {
+        var lang = activeLang();
+        document.documentElement.lang = lang;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
+          el.textContent = t(el.dataset.i18n);
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-title]'), function (el) {
+          el.setAttribute('title', t(el.dataset.i18nTitle));
+        });
+        if (meta) {
+          renderMeta(meta);
+        } else {
+          document.title = t('pageTitle');
+        }
+        renderSdkCalls();
+        if (dataSnapshot) renderData(dataSnapshot);
+        renderConsole();
+        if ($('nativeModal').classList.contains('open') && lastNativeModalInfo) {
+          showNativeRequiredModal(lastNativeModalInfo);
+        }
+      }
 
       function saveState() {
         try {
@@ -1317,14 +1371,14 @@
 
       function showCopyToast(text) {
         var el = $('toastCopy');
-        el.textContent = text || 'Copied!';
+        el.textContent = text || t('toastCopied');
         el.classList.add('show');
         setTimeout(function () { el.classList.remove('show'); }, 1800);
       }
 
       function copyText(text, label) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { showCopyToast(label || 'Copied!'); });
+          navigator.clipboard.writeText(text).then(function () { showCopyToast(label || t('toastCopied')); });
         } else {
           var ta = document.createElement('textarea');
           ta.value = text;
@@ -1332,7 +1386,7 @@
           ta.select();
           document.execCommand('copy');
           ta.remove();
-          showCopyToast(label || 'Copied!');
+          showCopyToast(label || t('toastCopied'));
         }
       }
 
@@ -1408,7 +1462,7 @@
           statusBar.style.display = 'none';
           capsule.style.display = 'none';
           home.style.display = 'none';
-          $('deviceCaption').textContent = 'Desktop · fluid width · content-top 16px';
+          $('deviceCaption').textContent = t('desktopCaption');
         } else {
           var useBezel = !!(d.bezel && !uiState.landscape);
           var width = uiState.landscape ? d.h : d.w;
@@ -1455,7 +1509,14 @@
           $('capsuleMenu').style.right = ins.capsuleRight + 'px';
 
           home.style.display = d.homeIndicator ? 'block' : 'none';
-          $('deviceCaption').textContent = d.label + ' (' + width + '×' + height + ') · safe-top ' + ins.safeTop + 'px · content-top ' + ins.contentTop + 'px · safe-bottom ' + ins.safeBottom + 'px';
+          $('deviceCaption').textContent = t('deviceCaption', {
+            device: d.label,
+            w: width,
+            h: height,
+            st: ins.safeTop,
+            ct: ins.contentTop,
+            sb: ins.safeBottom
+          });
 
           fitDeviceToStage(totalW, totalH);
         }
@@ -1489,7 +1550,7 @@
         meta = data;
         currentRevision = data.revision || '';
         $('appTitle').textContent = data.appName || 'SparkBuild Mini-App';
-        document.title = (data.appName || 'Mini-App') + ' · SparkBuild Dev Preview';
+        document.title = t('pageTitleWithApp', { app: data.appName || 'Mini-App' });
         if (data.iconSvg) {
           $('brandIcon').innerHTML = data.iconSvg;
           $('launcherIconPreview').innerHTML = data.iconSvg;
@@ -1499,7 +1560,7 @@
           $('launcherIconSpec').textContent = (data.icon.symbol || 'house') + ' · ' + (data.icon.color || 'mint');
         }
         $('connDot').classList.remove('offline');
-        $('connText').textContent = 'Live · r:' + (data.revision || '').slice(0, 8);
+        $('connText').textContent = t('liveRev', { rev: (data.revision || '').slice(0, 8) });
 
         var errors = (data.validation && data.validation.errors) || [];
         var warnings = (data.validation && data.validation.warnings) || [];
@@ -1513,23 +1574,31 @@
         var badge = $('badgeValidator');
         if (errors.length > 0) {
           pill.className = 'pill err';
-          pill.textContent = errors.length + ' Error' + (errors.length > 1 ? 's' : '') + (warnings.length ? ' · ' + warnings.length + ' Warn' : '');
+          pill.textContent = warnings.length
+            ? t('errorsAndWarnings', { e: errors.length, w: warnings.length })
+            : t('errorsCount', { n: errors.length });
           $('ribbonSummary').textContent = errors[0].path + ': ' + errors[0].message;
           $('btnCopyIssues').style.display = 'inline-flex';
           badge.className = 'tab-badge err';
           badge.textContent = String(errors.length);
         } else if (warnings.length > 0) {
           pill.className = 'pill warn';
-          pill.textContent = warnings.length + ' Warning' + (warnings.length > 1 ? 's' : '');
+          pill.textContent = t('warningsCount', { n: warnings.length });
           $('ribbonSummary').textContent = warnings[0].path + ': ' + warnings[0].message;
           $('btnCopyIssues').style.display = 'inline-flex';
           badge.className = 'tab-badge';
           badge.textContent = String(warnings.length);
         } else {
           pill.className = 'pill ok';
-          pill.textContent = '✓ Validated';
-          var capNote = (data.capabilities && data.capabilities.length) ? ' · Capabilities: ' + data.capabilities.join(', ') : ' · Offline pure web';
-          $('ribbonSummary').textContent = (data.fileCount || 0) + ' files · JS: ' + (data.jsSyntaxChecker || 'ok') + capNote;
+          pill.textContent = t('validated');
+          var capNote = (data.capabilities && data.capabilities.length)
+            ? t('capabilitiesNote', { caps: data.capabilities.map(capLabel).join(', ') })
+            : t('offlinePureWeb');
+          $('ribbonSummary').textContent = t('ribbonSummaryOk', {
+            files: data.fileCount || 0,
+            js: data.jsSyntaxChecker || 'ok',
+            capNote: capNote
+          });
           $('btnCopyIssues').style.display = 'none';
           badge.className = 'tab-badge ok';
           badge.textContent = '✓';
@@ -1538,7 +1607,7 @@
         // Issues List
         var list = $('issuesList');
         if (!totalIssues) {
-          list.innerHTML = '<div class="empty-state">All SparkBuild iOS & Android host checks passed.</div>';
+          list.innerHTML = '<div class="empty-state">' + escapeHtml(t('allChecksPassed')) + '</div>';
         } else {
           list.innerHTML = errors.concat(warnings).map(function (it) {
             return '<div class="issue-card ' + (it.severity === 'warning' ? 'warning' : 'error') + '">'
@@ -1549,11 +1618,11 @@
         }
 
         // Manifest & Files
-        var capStr = (data.capabilities && data.capabilities.length) ? data.capabilities.join(', ') : 'None';
+        var capStr = (data.capabilities && data.capabilities.length) ? data.capabilities.map(capLabel).join(', ') : t('none');
         $('manifestMeta').innerHTML = ''
-          + '<div class="kv-row"><span class="kv-key">Revision</span><span style="font-family:var(--font-mono)">' + escapeHtml((data.revision || '').slice(0, 12)) + '</span></div>'
-          + '<div class="kv-row"><span class="kv-key">Capabilities</span><span style="font-family:var(--font-mono)">' + escapeHtml(capStr) + '</span></div>'
-          + '<div class="kv-row"><span class="kv-key">JS Checker</span><span style="font-family:var(--font-mono)">' + escapeHtml(data.jsSyntaxChecker || 'skipped') + '</span></div>';
+          + '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('revision')) + '</span><span style="font-family:var(--font-mono)">' + escapeHtml((data.revision || '').slice(0, 12)) + '</span></div>'
+          + '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('capabilities')) + '</span><span style="font-family:var(--font-mono)">' + escapeHtml(capStr) + '</span></div>'
+          + '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('jsChecker')) + '</span><span style="font-family:var(--font-mono)">' + escapeHtml(data.jsSyntaxChecker || 'skipped') + '</span></div>';
         $('manifestJson').textContent = data.manifest ? JSON.stringify(data.manifest, null, 2) : '(auto-generated)';
 
         var files = data.files || [];
@@ -1570,29 +1639,30 @@
         var declared = (meta && meta.capabilities) || [];
         var mount = $('nativeCapsList');
         if (!declared.length) {
-          mount.innerHTML = '<span style="font-size:11.5px;color:var(--text-muted)">No native capabilities declared (pure offline web / Pocket.data).</span>';
+          mount.innerHTML = '<span style="font-size:11.5px;color:var(--text-muted)">' + escapeHtml(t('noNativeCapsDeclared')) + '</span>';
           return;
         }
         mount.innerHTML = declared.map(function (cap) {
-          return '<span class="file-chip">' + escapeHtml(cap) + '</span>';
+          return '<span class="file-chip">' + escapeHtml(capLabel(cap)) + '</span>';
         }).join('');
       }
 
       function showNativeRequiredModal(info) {
-        var label = (info && info.label) || 'Native Capability';
+        lastNativeModalInfo = info || {};
+        var label = capLabel((info && (info.labelKey || info.capability)) || 'native');
         var method = (info && info.method) ? ('Pocket.' + info.method) : '';
-        $('nativeModalTitle').textContent = label + ' Requires a Real Device';
+        $('nativeModalTitle').textContent = t('nativeModalTitle', { label: label });
         $('nativeModalChip').textContent = method ? (label + ' · ' + method) : label;
-        $('nativeModalDesc').textContent = 'This action uses a native phone capability (' + label + ') and is not mocked in desktop browser preview. Please install and test this mini-app in SparkBuild on a real phone.';
+        $('nativeModalDesc').textContent = t('nativeModalDesc', { label: label });
         var lanReady = !!(meta && meta.lanEnabled && meta.lanInstallLink && meta.qrSvg);
         if (lanReady) {
           $('nativeQrMount').innerHTML = meta.qrSvg;
-          $('nativeQrHint').innerHTML = 'On the same Wi-Fi, open SparkBuild → <strong>My Apps → + → Scan QR Code</strong>';
+          $('nativeQrHint').innerHTML = t('lanQrHint', { path: escapeHtml(t('appScanPath')) });
           $('nativeQrWrap').style.display = 'flex';
           $('btnNativeCopyLink').style.display = 'inline-flex';
         } else {
           $('nativeQrMount').innerHTML = '';
-          $('nativeQrHint').textContent = 'Restart sparkbuild_preview.py without --local (or export ZIP) to install on your phone.';
+          $('nativeQrHint').textContent = t('lanDisabledNativeHint');
           $('nativeQrWrap').style.display = 'flex';
           $('btnNativeCopyLink').style.display = 'none';
         }
@@ -1603,7 +1673,7 @@
         $('badgeSdk').textContent = String(sdkCalls.length);
         var container = $('sdkCallsList');
         if (!sdkCalls.length) {
-          container.innerHTML = '<div class="empty-state">Interact with your mini-app to inspect Pocket.* calls here.</div>';
+          container.innerHTML = '<div class="empty-state">' + escapeHtml(t('noSdkCallsYet')) + '</div>';
           return;
         }
         container.innerHTML = sdkCalls.slice(0, 60).map(function (c) {
@@ -1611,7 +1681,7 @@
           if (c.ok) {
             badge = '<span class="pill ok" style="padding:1px 6px;font-size:10px">OK</span>';
           } else if (c.error && c.error.requiresRealDevice) {
-            badge = '<span class="pill warn" style="padding:1px 6px;font-size:10px">REAL DEVICE</span>';
+            badge = '<span class="pill warn" style="padding:1px 6px;font-size:10px">' + escapeHtml(t('badgeRealDevice')) + '</span>';
           } else {
             badge = '<span class="pill err" style="padding:1px 6px;font-size:10px">' + escapeHtml((c.error && c.error.code) || 'ERR') + '</span>';
           }
@@ -1631,8 +1701,8 @@
         var summary = $('dataSummary');
         if (!snap || !snap.hasSchema) {
           $('badgeData').textContent = '—';
-          summary.innerHTML = '<div class="kv-row"><span class="kv-key">Schema</span><span>Not configured</span></div>';
-          mount.innerHTML = '<div class="empty-state">Add <code>data/schema.json</code> to use structured Pocket.data persistence.</div>';
+          summary.innerHTML = '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('schema')) + '</span><span>' + escapeHtml(t('notConfigured')) + '</span></div>';
+          mount.innerHTML = '<div class="empty-state">' + t('addSchemaHint') + '</div>';
           return;
         }
         var entityNames = Object.keys((snap.schema && snap.schema.entities) || {});
@@ -1642,17 +1712,17 @@
         });
         $('badgeData').textContent = String(totalRows);
         summary.innerHTML = ''
-          + '<div class="kv-row"><span class="kv-key">Schema Version</span><span style="font-family:var(--font-mono)">v' + escapeHtml(snap.schema.version) + '</span></div>'
-          + '<div class="kv-row"><span class="kv-key">Entities / Rows</span><span style="font-family:var(--font-mono)">' + entityNames.length + ' / ' + totalRows + '</span></div>'
-          + '<div class="kv-row"><span class="kv-key">Generation</span><span style="font-family:var(--font-mono)">#' + escapeHtml(snap.generation) + '</span></div>';
+          + '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('schemaVersion')) + '</span><span style="font-family:var(--font-mono)">v' + escapeHtml(snap.schema.version) + '</span></div>'
+          + '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('entitiesRows')) + '</span><span style="font-family:var(--font-mono)">' + entityNames.length + ' / ' + totalRows + '</span></div>'
+          + '<div class="kv-row"><span class="kv-key">' + escapeHtml(t('generation')) + '</span><span style="font-family:var(--font-mono)">#' + escapeHtml(snap.generation) + '</span></div>';
 
         mount.innerHTML = entityNames.map(function (name) {
           var rows = (snap.entities && snap.entities[name]) || [];
           return '<div class="section">'
-            + '<div class="section-head"><span class="section-title">' + escapeHtml(name) + '</span><span class="tab-badge">' + rows.length + ' rows</span></div>'
+            + '<div class="section-head"><span class="section-title">' + escapeHtml(name) + '</span><span class="tab-badge">' + escapeHtml(t('rowsCount', { n: rows.length })) + '</span></div>'
             + (rows.length
                 ? '<pre class="code-pre">' + escapeHtml(JSON.stringify(rows, null, 2)) + '</pre>'
-                : '<div class="empty-state" style="padding:8px">No records yet.</div>')
+                : '<div class="empty-state" style="padding:8px">' + escapeHtml(t('noRecordsYet')) + '</div>')
             + '</div>';
         }).join('');
       }
@@ -1670,7 +1740,7 @@
         });
         var el = $('consoleList');
         if (!filtered.length) {
-          el.innerHTML = '<div class="empty-state">No matching console logs.</div>';
+          el.innerHTML = '<div class="empty-state">' + escapeHtml(logs.length ? t('noMatchingLogs') : t('noConsoleOutput')) + '</div>';
           return;
         }
         el.innerHTML = filtered.slice(0, 120).map(function (l) {
@@ -1691,11 +1761,11 @@
         var lanReady = !!(meta.lanEnabled && meta.lanInstallLink);
         $('btnLan').classList.toggle('lan-ready', lanReady);
         if (lanReady) {
-          $('lanDescription').innerHTML = 'On the same Wi-Fi, open SparkBuild on your phone → <strong>My Apps → + → Scan QR Code</strong> to install directly.';
+          $('lanDescription').innerHTML = t('lanModalDescReady', { path: escapeHtml(t('appScanPath')) });
         } else {
-          $('lanDescription').textContent = 'Server is bound to localhost only (--local). Restart without --local to generate a Wi-Fi QR code for your phone.';
+          $('lanDescription').textContent = t('lanModalDescLocal');
         }
-        $('qrMount').innerHTML = meta.qrSvg || '<div style="padding:20px;color:#333">QR unavailable</div>';
+        $('qrMount').innerHTML = meta.qrSvg || '<div style="padding:20px;color:#333">' + escapeHtml(t('qrUnavailable')) + '</div>';
       }
 
       function formatIssuesForAI() {
@@ -1742,7 +1812,7 @@
           void shell.offsetWidth;
           shell.classList.add('haptic-pulse');
           var ht = $('hapticToast');
-          ht.textContent = 'Haptic · ' + (msg.style || 'selection');
+          ht.textContent = t('hapticToast', { style: msg.style || 'selection' });
           ht.classList.add('show');
           setTimeout(function () { ht.classList.remove('show'); }, 900);
         }
@@ -1763,7 +1833,7 @@
 
       $('btnExport').onclick = function () {
         if (meta && meta.validation && meta.validation.errors && meta.validation.errors.length) {
-          showCopyToast('Fix ' + meta.validation.errors.length + ' validation error(s) before exporting.');
+          showCopyToast(t('toastFixBeforeExport', { n: meta.validation.errors.length }));
           document.querySelector('.tab-btn[data-tab="validator"]').click();
           return;
         }
@@ -1781,10 +1851,10 @@
       $('btnCloseNative').onclick = function () { $('nativeModal').classList.remove('open'); };
       $('nativeModal').onclick = function (e) { if (e.target === $('nativeModal')) $('nativeModal').classList.remove('open'); };
       $('btnNativeCopyLink').onclick = function () {
-        if (meta && meta.lanInstallLink) copyText(meta.lanInstallLink, 'Install link copied!');
+        if (meta && meta.lanInstallLink) copyText(meta.lanInstallLink, t('toastInstallLinkCopied'));
       };
-      $('btnCopyLanUrl').onclick = function () { copyText($('lanBrowserUrl').value, 'Mobile URL copied!'); };
-      $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, 'Install link copied!'); };
+      $('btnCopyLanUrl').onclick = function () { copyText($('lanBrowserUrl').value, t('toastMobileUrlCopied')); };
+      $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, t('toastInstallLinkCopied')); };
 
       // Capsule buttons
       $('capMenuBtn').onclick = function (e) {
@@ -1823,13 +1893,21 @@
         previewConfig.insets.colorScheme = $('selAppScheme').value;
         applyLayout();
       };
+      $('selWorkbenchLang').value = uiState.lang || 'auto';
+      $('selWorkbenchLang').onchange = function () {
+        uiState.lang = $('selWorkbenchLang').value;
+        previewConfig.lang = uiState.lang;
+        saveState();
+        applyI18n();
+        applyLayout();
+      };
       $('btnClearCalls').onclick = function () { sdkCalls = []; renderSdkCalls(); };
       $('btnRefreshData').onclick = function () { sendToFrame('requestData'); };
       $('btnClearData').onclick = function () { sendToFrame('clearData'); };
       $('btnClearLogs').onclick = function () { logs = []; renderConsole(); };
       $('logFilter').onchange = renderConsole;
-      $('btnCopyIssues').onclick = $('btnCopyIssues2').onclick = function () { copyText(formatIssuesForAI(), 'Validation report copied for AI!'); };
-      $('btnCopyLogs').onclick = function () { copyText(formatLogsForAI(), 'Console logs copied for AI!'); };
+      $('btnCopyIssues').onclick = $('btnCopyIssues2').onclick = function () { copyText(formatIssuesForAI(), t('toastValidationCopied')); };
+      $('btnCopyLogs').onclick = function () { copyText(formatLogsForAI(), t('toastLogsCopied')); };
 
       window.addEventListener('resize', applyLayout);
       if (typeof ResizeObserver === 'function') {
@@ -1848,11 +1926,11 @@
         var es = new EventSource('/__sparkbuild__/events');
         es.onopen = function () {
           $('connDot').classList.remove('offline');
-          if (currentRevision) $('connText').textContent = 'Live · r:' + currentRevision.slice(0, 8);
+          if (currentRevision) $('connText').textContent = t('liveRev', { rev: currentRevision.slice(0, 8) });
         };
         es.onerror = function () {
           $('connDot').classList.add('offline');
-          $('connText').textContent = 'Reconnecting…';
+          $('connText').textContent = t('reconnecting');
         };
         es.addEventListener('update', function (ev) {
           var payload;
@@ -1869,6 +1947,7 @@
         });
       }
 
+      applyI18n();
       applyLayout();
       fetchMeta().then(connectSSE);
     })();

@@ -21,6 +21,7 @@
   }
 
   var DEFAULT_CONFIG = {
+    lang: 'auto',
     insets: {
       hosted: true,
       safeTop: 62,
@@ -35,6 +36,17 @@
       colorScheme: 'auto'
     }
   };
+
+  var i18n = window.__sparkbuildPreviewI18n || null;
+  function currentLang() {
+    return i18n ? i18n.resolveLang(config && config.lang) : 'en';
+  }
+  function t(key, vars) {
+    return i18n ? i18n.t(currentLang(), key, vars) : key;
+  }
+  function capLabel(key) {
+    return i18n ? i18n.capabilityLabel(currentLang(), key) : (key || 'Native Capability');
+  }
 
   function loadConfig() {
     var saved = safeParse(localStorage.getItem(STORAGE_CONFIG_KEY), null);
@@ -209,13 +221,14 @@
       document.body.appendChild(standaloneOverlay);
       standaloneModalHost = shadow.getElementById('mount');
     }
+    var label = capLabel(info.labelKey || info.capability);
     standaloneModalHost.innerHTML = ''
       + '<div class="backdrop"><div class="card">'
-      + '<div class="eyebrow">Native Phone Capability</div>'
-      + '<h3>Please Test on a Real Device</h3>'
-      + '<div class="chip">' + escapeHtml(info.label) + ' · Pocket.' + escapeHtml(info.method) + '</div>'
-      + '<p>This feature requires a native phone capability and is not simulated in desktop browser preview. Open SparkBuild on your phone (<strong>My Apps → + → Scan QR Code</strong>) to install and test it on a real device.</p>'
-      + '<div class="row"><button type="button" id="sbClose">Got it</button></div>'
+      + '<div class="eyebrow">' + escapeHtml(t('nativeModalEyebrow')) + '</div>'
+      + '<h3>' + escapeHtml(t('nativeModalTitle', { label: label })) + '</h3>'
+      + '<div class="chip">' + escapeHtml(label) + ' · Pocket.' + escapeHtml(info.method) + '</div>'
+      + '<p>' + escapeHtml(t('nativeModalStandaloneDesc', { label: label, path: t('appScanPath') })) + '</p>'
+      + '<div class="row"><button type="button" id="sbClose">' + escapeHtml(t('gotIt')) + '</button></div>'
       + '</div></div>';
     standaloneModalHost.querySelector('#sbClose').onclick = function () {
       standaloneModalHost.innerHTML = '';
@@ -258,52 +271,52 @@
   // ---------------------------------------------------------------------------
 
   var METHOD_TO_NATIVE = {
-    'camera.takePhoto': { cap: 'camera', label: 'Camera' },
-    'camera.recordVideo': { cap: 'camera', label: 'Camera & Microphone' },
-    'audio.record': { cap: 'microphone', label: 'Microphone' },
-    'photos.pick': { cap: 'photos', label: 'Photos' },
-    'photos.save': { cap: 'photos', label: 'Photos' },
-    'files.pick': { cap: 'files', label: 'Files' },
-    'files.export': { cap: 'files', label: 'Files' },
-    'files.exportPDF': { cap: 'files', label: 'PDF Export' },
-    'scan.code': { cap: 'camera', label: 'QR / Barcode Scanner' },
-    'scan.text': { cap: 'camera', label: 'Document Scanner' },
-    'ocr.recognize': { cap: 'ocr', label: 'On-Device OCR' },
-    'vision.analyze': { cap: 'vision', label: 'Vision Analysis' },
-    'vision.removeBackground': { cap: 'vision', label: 'Vision Background Removal' },
-    'vision.straightenDocument': { cap: 'vision', label: 'Vision Document Straighten' },
-    'speech.transcribe': { cap: 'speech', label: 'Speech Recognition' },
-    'translate': { cap: 'translate', label: 'On-Device Translation' },
-    'ai.chat': { cap: 'ai', label: 'Host AI Service' },
-    'notify.schedule': { cap: 'notify', label: 'Notifications' },
-    'notify.cancel': { cap: 'notify', label: 'Notifications' },
-    'alarms.schedule': { cap: 'alarms', label: 'Alarms & Timers' },
-    'alarms.timer': { cap: 'alarms', label: 'Alarms & Timers' },
-    'alarms.list': { cap: 'alarms', label: 'Alarms & Timers' },
-    'alarms.cancel': { cap: 'alarms', label: 'Alarms & Timers' },
-    'alarms.pause': { cap: 'alarms', label: 'Alarms & Timers' },
-    'alarms.resume': { cap: 'alarms', label: 'Alarms & Timers' },
-    'calendar.add': { cap: 'calendar', label: 'Calendar' },
-    'reminders.add': { cap: 'reminders', label: 'Reminders' },
-    'reminders.list': { cap: 'reminders', label: 'Reminders' },
-    'reminders.complete': { cap: 'reminders', label: 'Reminders' },
-    'reminders.remove': { cap: 'reminders', label: 'Reminders' },
-    'contacts.pick': { cap: 'contacts', label: 'Contacts' },
-    'auth.authenticate': { cap: 'biometrics', label: 'Face ID / Biometrics' },
-    'widgets.get': { cap: 'widgets', label: 'Home & Lock Screen Widgets' },
-    'widgets.set': { cap: 'widgets', label: 'Home & Lock Screen Widgets' },
-    'widgets.clear': { cap: 'widgets', label: 'Home & Lock Screen Widgets' },
-    'activities.start': { cap: 'liveActivities', label: 'Live Activities' },
-    'activities.update': { cap: 'liveActivities', label: 'Live Activities' },
-    'activities.end': { cap: 'liveActivities', label: 'Live Activities' },
-    'media.save': { cap: 'media', label: 'Native Media Store' },
-    'media.list': { cap: 'media', label: 'Native Media Store' },
-    'media.read': { cap: 'media', label: 'Native Media Store' },
-    'media.remove': { cap: 'media', label: 'Native Media Store' }
+    'camera.takePhoto': { cap: 'camera', labelKey: 'camera' },
+    'camera.recordVideo': { cap: 'camera', labelKey: 'cameraVideo' },
+    'audio.record': { cap: 'microphone', labelKey: 'microphone' },
+    'photos.pick': { cap: 'photos', labelKey: 'photos' },
+    'photos.save': { cap: 'photos', labelKey: 'photos' },
+    'files.pick': { cap: 'files', labelKey: 'files' },
+    'files.export': { cap: 'files', labelKey: 'files' },
+    'files.exportPDF': { cap: 'files', labelKey: 'exportPDF' },
+    'scan.code': { cap: 'camera', labelKey: 'scanCode' },
+    'scan.text': { cap: 'camera', labelKey: 'scanText' },
+    'ocr.recognize': { cap: 'ocr', labelKey: 'ocr' },
+    'vision.analyze': { cap: 'vision', labelKey: 'vision' },
+    'vision.removeBackground': { cap: 'vision', labelKey: 'visionBg' },
+    'vision.straightenDocument': { cap: 'vision', labelKey: 'visionStraighten' },
+    'speech.transcribe': { cap: 'speech', labelKey: 'speech' },
+    'translate': { cap: 'translate', labelKey: 'translate' },
+    'ai.chat': { cap: 'ai', labelKey: 'ai' },
+    'notify.schedule': { cap: 'notify', labelKey: 'notify' },
+    'notify.cancel': { cap: 'notify', labelKey: 'notify' },
+    'alarms.schedule': { cap: 'alarms', labelKey: 'alarms' },
+    'alarms.timer': { cap: 'alarms', labelKey: 'alarms' },
+    'alarms.list': { cap: 'alarms', labelKey: 'alarms' },
+    'alarms.cancel': { cap: 'alarms', labelKey: 'alarms' },
+    'alarms.pause': { cap: 'alarms', labelKey: 'alarms' },
+    'alarms.resume': { cap: 'alarms', labelKey: 'alarms' },
+    'calendar.add': { cap: 'calendar', labelKey: 'calendar' },
+    'reminders.add': { cap: 'reminders', labelKey: 'reminders' },
+    'reminders.list': { cap: 'reminders', labelKey: 'reminders' },
+    'reminders.complete': { cap: 'reminders', labelKey: 'reminders' },
+    'reminders.remove': { cap: 'reminders', labelKey: 'reminders' },
+    'contacts.pick': { cap: 'contacts', labelKey: 'contacts' },
+    'auth.authenticate': { cap: 'biometrics', labelKey: 'biometrics' },
+    'widgets.get': { cap: 'widgets', labelKey: 'widgets' },
+    'widgets.set': { cap: 'widgets', labelKey: 'widgets' },
+    'widgets.clear': { cap: 'widgets', labelKey: 'widgets' },
+    'activities.start': { cap: 'liveActivities', labelKey: 'liveActivities' },
+    'activities.update': { cap: 'liveActivities', labelKey: 'liveActivities' },
+    'activities.end': { cap: 'liveActivities', labelKey: 'liveActivities' },
+    'media.save': { cap: 'media', labelKey: 'media' },
+    'media.list': { cap: 'media', labelKey: 'media' },
+    'media.read': { cap: 'media', labelKey: 'media' },
+    'media.remove': { cap: 'media', labelKey: 'media' }
   };
 
   function makeNativeUnavailableError(method, label) {
-    var msg = label + ' (Pocket.' + method + ') requires a native phone capability. Please install and test on a real device in SparkBuild.';
+    var msg = t('nativeErrorMsg', { label: label, method: method });
     var err = window.PocketError ? new window.PocketError('unavailable', msg) : new Error(msg);
     err.code = 'unavailable';
     err.pocketCapabilityUnavailable = true;
@@ -313,17 +326,20 @@
 
   function describeNativeMethod(method) {
     if (METHOD_TO_NATIVE[method]) {
+      var entry = METHOD_TO_NATIVE[method];
       return {
         method: method,
-        capability: METHOD_TO_NATIVE[method].cap,
-        label: METHOD_TO_NATIVE[method].label
+        capability: entry.cap,
+        labelKey: entry.labelKey,
+        label: capLabel(entry.labelKey)
       };
     }
     var prefix = String(method || 'native').split('.')[0];
     return {
       method: String(method || 'native'),
       capability: prefix,
-      label: 'Native Capability'
+      labelKey: 'native',
+      label: capLabel('native')
     };
   }
 
