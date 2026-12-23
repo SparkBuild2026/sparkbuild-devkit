@@ -753,11 +753,15 @@ class PreviewState:
         with self._lock:
             lan_base = f"http://{self.lan_ip}:{self.port}" if (self.lan_enabled and self.lan_ip and self.port) else None
             lan_app_url = f"{lan_base}/app/" if lan_base else None
-            lan_deep_link = (
-                f"pocketapps://dev?url={urllib.parse.quote(lan_base, safe='')}&token={urllib.parse.quote(self.token, safe='')}"
-                if lan_base else None
+            lan_bundle_url = f"{lan_base}/__sparkbuild__/bundle.zip" if lan_base else None
+            lan_install_link = (
+                f"pocketapps://import?url={urllib.parse.quote(lan_bundle_url, safe='')}&token={urllib.parse.quote(self.token, safe='')}"
+                if lan_bundle_url else None
             )
-            qr_target = lan_app_url or (f"http://127.0.0.1:{self.port}/app/" if self.port else "")
+            qr_target = lan_install_link or (
+                f"pocketapps://import?url={urllib.parse.quote(f'http://127.0.0.1:{self.port}/__sparkbuild__/bundle.zip', safe='')}&token={urllib.parse.quote(self.token, safe='')}"
+                if self.port else ""
+            )
             app_obj = self.manifest.get("app") if isinstance(self.manifest, dict) else {}
             raw_icon = app_obj.get("icon") if isinstance(app_obj, dict) else None
             icon_dict = (
@@ -787,7 +791,8 @@ class PreviewState:
                 "cssOnly": css_only,
                 "lanEnabled": bool(self.lan_enabled and self.lan_ip),
                 "lanAppUrl": lan_app_url,
-                "lanDeepLink": lan_deep_link,
+                "lanInstallLink": lan_install_link,
+                "lanDeepLink": lan_install_link,
                 "token": self.token,
                 "qrSvg": render_qr_svg(qr_target) if qr_target else "",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1026,6 +1031,18 @@ class PreviewRequestHandler(http.server.BaseHTTPRequestHandler):
             self._send_bytes(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8")
             return
 
+        if path.startswith("/__sparkbuild__/bezels/"):
+            name = urllib.parse.unquote(path[len("/__sparkbuild__/bezels/"):])
+            if not re.fullmatch(r"[A-Za-z0-9._-]+\.(?:png|webp|svg)", name):
+                self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
+                return
+            bezel_file = PREVIEW_ASSETS_DIR / "bezels" / name
+            if not bezel_file.is_file():
+                self._send_bytes(404, b"Not Found", "text/plain; charset=utf-8")
+                return
+            self._send_bytes(200, bezel_file.read_bytes(), guess_content_type(name))
+            return
+
         if path == "/__sparkbuild__/logs":
             self._send_json(200, {"logs": self.state.get_logs()})
             return
@@ -1043,6 +1060,12 @@ class PreviewRequestHandler(http.server.BaseHTTPRequestHandler):
             return
 
         if path == "/__sparkbuild__/bundle.zip":
+            client_ip = (self.client_address[0] if self.client_address else "")
+            is_loopback = client_ip in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+            req_token = (query.get("token") or [""])[0]
+            if not is_loopback and req_token != self.state.token:
+                self._send_json(403, {"ok": False, "error": "Invalid or missing LAN install token."})
+                return
             zip_bytes, filename, errors = self.state.build_bundle_zip()
             if zip_bytes is None:
                 self._send_json(422, {"ok": False, "errors": errors})
@@ -1208,10 +1231,11 @@ def build_parser() -> argparse.ArgumentParser:
         description="Live-reload local preview workbench for SparkBuild mini-apps (zero dependencies).",
     )
     parser.add_argument("dir", help="Mini-app project directory to preview.")
-    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1).")
+    parser.add_argument("--host", default=None, help="Bind host (defaults to 0.0.0.0 for LAN QR install; use --local for 127.0.0.1).")
     parser.add_argument("--port", type=int, default=4173, help="HTTP port (default: 4173; auto-increments if busy).")
-    parser.add_argument("--lan", action="store_true", help="Bind 0.0.0.0 and display a Wi-Fi QR code for mobile preview.")
-    parser.add_argument("--lan-ip", help="Override the advertised LAN IP address when using --lan.")
+    parser.add_argument("--lan", action="store_true", help="Bind 0.0.0.0 for LAN QR install (enabled by default unless --local is set).")
+    parser.add_argument("--local", action="store_true", help="Bind 127.0.0.1 only (disable LAN QR install).")
+    parser.add_argument("--lan-ip", help="Override the advertised LAN IP address.")
     parser.add_argument("--open", dest="open_browser", action="store_true", help="Open the preview workbench in your default browser.")
     parser.add_argument("--lucide-json", help="Path to PocketLucideIcons-v0.525.0.json.")
     parser.add_argument("--token", help="Custom short token for pre-wired LAN dev endpoints.")
@@ -1230,11 +1254,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 1
 
     explicit_port = "--port" in (argv if argv is not None else sys.argv[1:])
+    use_lan = (not args.local) and (args.lan or args.host in (None, "0.0.0.0"))
+    bind_host = "127.0.0.1" if args.local else (args.host or "0.0.0.0")
     server, _ = start_preview_server(
         project_dir=project_dir,
-        host=args.host,
+        host=bind_host,
         port=args.port,
-        lan=args.lan,
+        lan=use_lan,
         lan_ip=args.lan_ip,
         lucide_json=args.lucide_json,
         token=args.token,
@@ -1245,28 +1271,25 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     state = server.state
     local_url = f"http://127.0.0.1:{state.port}/"
-    app_url = f"http://127.0.0.1:{state.port}/app/"
     meta = state.meta_payload()
 
     print("")
     print(f"  ✦ SparkBuild Live Preview — {state.app_name}")
-    print(f"    Project:    {project_dir}")
-    print(f"    Workbench:  {local_url}")
-    print(f"    Standalone: {app_url}")
-    if meta["lanEnabled"] and meta["lanAppUrl"]:
-        print(f"    Phone LAN:  {meta['lanAppUrl']}")
-        print(f"    Dev Link:   {meta['lanDeepLink']}")
+    print(f"    Project:     {project_dir}")
+    print(f"    Workbench:   {local_url}")
+    if meta["lanEnabled"] and meta["lanInstallLink"]:
+        print(f"    Install QR:  {meta['lanInstallLink']}")
     if state.errors:
-        print(f"    Validation: FAILED ({len(state.errors)} error(s), {len(state.warnings)} warning(s))")
+        print(f"    Validation:  FAILED ({len(state.errors)} error(s), {len(state.warnings)} warning(s))")
         for err in state.errors[:5]:
             print(f"      {err.format_line()}")
     else:
-        print(f"    Validation: OK ({len(state.prepared_files)} files, {len(state.warnings)} warning(s))")
-    if meta["lanEnabled"] and meta["lanAppUrl"]:
-        qr_txt = render_qr_terminal(meta["lanAppUrl"])
+        print(f"    Validation:  OK ({len(state.prepared_files)} files, {len(state.warnings)} warning(s))")
+    if meta["lanEnabled"] and meta["lanInstallLink"]:
+        qr_txt = render_qr_terminal(meta["lanInstallLink"])
         if qr_txt:
             print("")
-            print("  Scan with your phone (same Wi-Fi) for live mobile preview:")
+            print("  Scan in SparkBuild (My Apps → + → Scan QR Code) to install directly:")
             for line in qr_txt.splitlines():
                 print("    " + line)
     print("")

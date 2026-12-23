@@ -23,13 +23,13 @@ Follow this exact loop every time:
    - Do **not** introduce npm, bundlers, TypeScript compilation, or ES modules.
    - Do **not** create `pocket-runtime/` or `pocket.info.json` (both are host-reserved).
 
-3. **Live-preview while iterating (local desktop environments, optional but recommended)**
+3. **Live-preview & LAN QR install while iterating (local desktop environments, optional but recommended)**
    - Run the zero-dependency live-reload preview workbench whenever iterating on UI, layout, safe areas, or `Pocket.*` interactions locally:
      ```bash
      python3 scripts/sparkbuild_preview.py <project_dir> --open
-     # Add --lan to print a Wi-Fi QR code for live preview on your phone's browser
+     # LAN QR direct install into SparkBuild is enabled by default; pass --local to bind localhost only
      ```
-   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), simulates iPhone/Android/iPad frames + SparkBuild's top-right capsule + Safe Area guides, runs live validation, mocks native capabilities interactively, and exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors.
+   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), previews inside official iPhone / Android / iPad bezels and Desktop layout, runs live validation, mocks native capabilities interactively, exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors, and displays a Wi-Fi QR code that installs directly into SparkBuild on iOS & Android via **My Apps → `+` → Scan QR Code**.
 
 4. **Validate & package with `sparkbuild_pack.py` (mandatory)**
    - Always run the bundled validator/packager before delivering:

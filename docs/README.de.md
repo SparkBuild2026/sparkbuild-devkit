@@ -25,7 +25,7 @@ Benötigt Python 3.9+ (nur Standardbibliothek):
 
 ```bash
 python3 scripts/sparkbuild_pack.py init ./my-app --name "My App" --template data
-python3 scripts/sparkbuild_preview.py ./my-app --open        # Live-Reload-Vorschau (--lan für Smartphone-QR)
+python3 scripts/sparkbuild_preview.py ./my-app --open        # Live-Reload-Vorschau + WLAN-QR-Installation in SparkBuild
 python3 scripts/sparkbuild_pack.py validate ./my-app
 python3 scripts/sparkbuild_pack.py pack ./my-app -o ./My-App.zip
 ```

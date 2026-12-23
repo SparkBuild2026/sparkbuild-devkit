@@ -38,6 +38,9 @@ class SparkBuildPreviewTests(unittest.TestCase):
             "scripts/sparkbuild_preview.py",
             "scripts/preview/workbench.html",
             "scripts/preview/bridge.js",
+            "scripts/preview/bezels/iphone-18-pro.png",
+            "scripts/preview/bezels/pixel-10-pro.png",
+            "scripts/preview/bezels/ipad-mini.png",
             "assets/pocket-browser-runtime.js",
         ):
             self.assertTrue((DEVKIT_DIR / rel).is_file(), f"Missing {rel}")
@@ -91,11 +94,34 @@ class SparkBuildPreviewTests(unittest.TestCase):
             base = f"http://127.0.0.1:{server.state.port}"
 
             try:
-                # 1. Workbench HTML
+                # 1. Workbench HTML & official device bezels
                 with urllib.request.urlopen(f"{base}/") as resp:
                     self.assertEqual(resp.status, 200)
                     body = resp.read().decode("utf-8")
                     self.assertIn("SparkBuild Dev Preview", body)
+                    for expected in (
+                        'data-device="iphone"',
+                        'data-device="android"',
+                        'data-device="ipad"',
+                        'data-device="desktop"',
+                        'id="btnLan"',
+                        '/__sparkbuild__/bezels/iphone-18-pro.png',
+                        '/__sparkbuild__/bezels/pixel-10-pro.png',
+                        '/__sparkbuild__/bezels/ipad-mini.png',
+                    ):
+                        self.assertIn(expected, body)
+                    for removed in ("iPhone SE", 'id="btnCapsule"', 'id="btnGuides"', "Open /app/"):
+                        self.assertNotIn(removed, body)
+
+                for bezel_name in ("iphone-18-pro.png", "pixel-10-pro.png", "ipad-mini.png"):
+                    with urllib.request.urlopen(f"{base}/__sparkbuild__/bezels/{bezel_name}") as resp:
+                        self.assertEqual(resp.status, 200)
+                        png_bytes = resp.read()
+                        self.assertTrue(png_bytes.startswith(b"\x89PNG\r\n\x1a\n"))
+
+                with self.assertRaises(urllib.error.HTTPError) as bezel_err:
+                    urllib.request.urlopen(f"{base}/__sparkbuild__/bezels/..%2Fworkbench.html")
+                self.assertEqual(bezel_err.exception.code, 404)
 
                 # 2. In-memory injected /app/ without touching disk
                 with urllib.request.urlopen(f"{base}/app/") as resp:
@@ -250,6 +276,75 @@ class SparkBuildPreviewTests(unittest.TestCase):
                 self.assertEqual(trav_err.exception.code, 404)
 
                 sse_thread.join(timeout=2.0)
+            finally:
+                spv.stop_preview_server(server)
+                server_thread.join(timeout=3.0)
+
+    def test_lan_install_link_and_token_enforcement(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project_dir = Path(tmp) / "lan-app"
+            sp.scaffold_project(project_dir, "LAN App", "Install over Wi-Fi", "minimal")
+
+            # Verify CLI defaults to LAN enabled unless --local is passed
+            parser = spv.build_parser()
+            default_args = parser.parse_args([str(project_dir)])
+            self.assertFalse(default_args.local)
+            local_args = parser.parse_args([str(project_dir), "--local"])
+            self.assertTrue(local_args.local)
+
+            server, _ = spv.start_preview_server(
+                project_dir=project_dir,
+                host="0.0.0.0",
+                port=0,
+                lan=True,
+                lan_ip="192.168.1.88",
+                token="tok123456789",
+                poll_interval=0.25,
+                auto_port_fallback=False,
+            )
+            server_thread = threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True)
+            server_thread.start()
+            base = f"http://127.0.0.1:{server.state.port}"
+
+            try:
+                with urllib.request.urlopen(f"{base}/__sparkbuild__/meta") as resp:
+                    meta = json.loads(resp.read().decode("utf-8"))
+                    self.assertTrue(meta["lanEnabled"])
+                    self.assertEqual(meta["token"], "tok123456789")
+                    self.assertTrue(meta["lanInstallLink"].startswith("pocketapps://import?url="))
+                    self.assertIn("192.168.1.88", meta["lanInstallLink"])
+                    self.assertIn("token=tok123456789", meta["lanInstallLink"])
+                    self.assertIn("<svg ", meta["qrSvg"])
+                    self.assertEqual(meta["lanDeepLink"], meta["lanInstallLink"])
+
+                # Loopback requests succeed with or without token
+                with urllib.request.urlopen(f"{base}/__sparkbuild__/bundle.zip?token=tok123456789") as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertTrue(resp.read().startswith(b"PK"))
+
+                # Non-loopback token check: simulate remote client IP via PreviewRequestHandler
+                # (192.168.1.88 is rejected without valid token, accepted with valid token)
+                orig_get = spv.PreviewRequestHandler.do_GET
+
+                def wrapped_get(handler: spv.PreviewRequestHandler) -> None:
+                    handler.client_address = ("192.168.1.99", 54321)
+                    orig_get(handler)
+
+                spv.PreviewRequestHandler.do_GET = wrapped_get  # type: ignore[method-assign]
+                try:
+                    with self.assertRaises(urllib.error.HTTPError) as forbidden:
+                        urllib.request.urlopen(f"{base}/__sparkbuild__/bundle.zip")
+                    self.assertEqual(forbidden.exception.code, 403)
+
+                    with self.assertRaises(urllib.error.HTTPError) as wrong_tok:
+                        urllib.request.urlopen(f"{base}/__sparkbuild__/bundle.zip?token=wrong")
+                    self.assertEqual(wrong_tok.exception.code, 403)
+
+                    with urllib.request.urlopen(f"{base}/__sparkbuild__/bundle.zip?token=tok123456789") as resp:
+                        self.assertEqual(resp.status, 200)
+                        self.assertTrue(resp.read().startswith(b"PK"))
+                finally:
+                    spv.PreviewRequestHandler.do_GET = orig_get  # type: ignore[method-assign]
             finally:
                 spv.stop_preview_server(server)
                 server_thread.join(timeout=3.0)

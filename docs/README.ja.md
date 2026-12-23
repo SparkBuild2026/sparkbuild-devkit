@@ -25,7 +25,7 @@ Python 3.9 以上が必要です（標準ライブラリのみ）：
 
 ```bash
 python3 scripts/sparkbuild_pack.py init ./my-app --name "My App" --template data
-python3 scripts/sparkbuild_preview.py ./my-app --open        # ライブリロードプレビュー（--lan でスマホ QR 対応）
+python3 scripts/sparkbuild_preview.py ./my-app --open        # ライブリロードプレビュー＋Wi-Fi QR で SparkBuild へ直接インストール
 python3 scripts/sparkbuild_pack.py validate ./my-app
 python3 scripts/sparkbuild_pack.py pack ./my-app -o ./My-App.zip
 ```

@@ -25,7 +25,7 @@ Requires Python 3.9+ (standard library only):
 
 ```bash
 python3 scripts/sparkbuild_pack.py init ./my-app --name "My App" --template data
-python3 scripts/sparkbuild_preview.py ./my-app --open        # Live-reload workbench (add --lan for phone QR)
+python3 scripts/sparkbuild_preview.py ./my-app --open        # Live-reload workbench + Wi-Fi QR install into SparkBuild
 python3 scripts/sparkbuild_pack.py validate ./my-app
 python3 scripts/sparkbuild_pack.py pack ./my-app -o ./My-App.zip
 ```

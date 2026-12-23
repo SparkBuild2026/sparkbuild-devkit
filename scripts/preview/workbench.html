@@ -307,6 +307,25 @@
       box-shadow: var(--shadow), inset 0 0 0 2px rgba(255, 255, 255, 0.14);
       transition: box-shadow .2s, border-radius .2s;
     }
+    .device-shell.has-bezel {
+      background: transparent;
+      padding: 0;
+      border-radius: 0 !important;
+      box-shadow: none;
+      filter: drop-shadow(0 28px 44px rgba(0, 0, 0, 0.45));
+    }
+    .bezel-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+      display: none;
+    }
+    .device-shell.has-bezel .bezel-img { display: block; }
     .device-shell.haptic-pulse {
       animation: hapticShake .22s ease-out;
     }
@@ -324,20 +343,34 @@
       background: var(--surface);
       box-shadow: var(--shadow), 0 0 0 1px var(--border-strong);
       overflow: hidden;
+      filter: none;
     }
 
     .device-screen {
       position: relative;
-      width: 393px;
-      height: 852px;
-      border-radius: 44px;
+      width: 402px;
+      height: 874px;
+      border-radius: 54px;
       overflow: hidden;
       background: #ffffff;
     }
+    .device-shell.has-bezel .device-screen {
+      position: absolute;
+    }
     .device-shell.desktop .device-screen {
+      position: relative;
+      left: 0 !important;
+      top: 0 !important;
       width: 100% !important;
       height: 100% !important;
       border-radius: 12px;
+    }
+
+    .device-bar-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-strong);
+      margin: 0 3px;
     }
 
     .app-iframe {
@@ -849,20 +882,18 @@
       </div>
 
       <div class="device-bar" id="deviceBar" role="tablist" aria-label="Device viewport">
-        <button class="seg-btn active" data-device="iphone16pro">iPhone 16 Pro</button>
-        <button class="seg-btn" data-device="iphonese">iPhone SE</button>
+        <button class="seg-btn active" data-device="iphone">iPhone</button>
         <button class="seg-btn" data-device="android">Android</button>
         <button class="seg-btn" data-device="ipad">iPad</button>
         <button class="seg-btn" data-device="desktop">Desktop</button>
+        <span class="device-bar-sep" aria-hidden="true"></span>
+        <button class="seg-btn" id="btnLan" type="button" title="Scan QR in SparkBuild to install on real phone">Phone</button>
       </div>
 
       <div class="actions">
         <button class="btn icon-only" id="btnRotate" title="Toggle Portrait / Landscape">↻</button>
-        <button class="btn active" id="btnCapsule" title="Toggle SparkBuild top-right capsule overlay">Capsule</button>
-        <button class="btn" id="btnGuides" title="Highlight Safe Area & Capsule bounds">Guides</button>
         <button class="btn icon-only" id="btnTheme" title="Switch Workbench Light / Dark theme">◐</button>
         <button class="btn" id="btnReload" title="Reload preview frame">Reload</button>
-        <button class="btn" id="btnLan" title="Mobile QR & LAN preview">Phone QR</button>
         <button class="btn" id="btnInspector" title="Toggle Inspector Panel">Inspector</button>
         <button class="btn primary" id="btnExport">Export ZIP</button>
       </div>
@@ -875,7 +906,6 @@
       </div>
       <div class="ribbon-right">
         <button class="btn" id="btnCopyIssues" style="display:none">Copy Errors for AI</button>
-        <a class="btn" href="/app/" target="_blank" rel="noopener" style="text-decoration:none">Open /app/ ↗</a>
       </div>
     </div>
 
@@ -888,7 +918,7 @@
                 <span id="clockText">9:41</span>
                 <span class="status-icons">5G · 100%</span>
               </div>
-              <div class="dynamic-island" id="dynamicIsland">
+              <div class="dynamic-island" id="dynamicIsland" style="display:none">
                 <span class="island-dot" id="islandDot" style="display:none"></span>
                 <span class="island-text" id="islandText"></span>
               </div>
@@ -899,17 +929,16 @@
               </div>
               <div class="capsule-menu" id="capsuleMenu">
                 <button data-cap-act="reload">Reload Mini-App <span>↻</span></button>
-                <button data-cap-act="guides">Toggle Safe-Area Guides <span>⊞</span></button>
                 <button data-cap-act="clearData">Clear Sample Data <span>⌫</span></button>
-                <button data-cap-act="standalone">Open Standalone <span>↗</span></button>
               </div>
               <iframe class="app-iframe" id="appFrame" src="/app/" title="SparkBuild Mini-App Preview"></iframe>
               <div class="home-indicator" id="homeIndicator"></div>
             </div>
+            <img class="bezel-img" id="bezelImg" alt="">
           </div>
         </div>
         <div class="haptic-toast" id="hapticToast">Haptic</div>
-        <div class="device-caption" id="deviceCaption">393 × 852 · safe-top 59px · content-top 107px · safe-bottom 34px</div>
+        <div class="device-caption" id="deviceCaption">iPhone (402 × 874) · safe-top 62px · content-top 110px · safe-bottom 34px</div>
       </main>
 
       <aside class="inspector" id="inspector">
@@ -1050,21 +1079,22 @@
     </div>
   </div>
 
-  <!-- LAN / QR Modal -->
+  <!-- Real Phone LAN Install Modal -->
   <div class="modal-overlay" id="lanModal">
     <div class="modal-card">
-      <h2>Preview on Your Phone</h2>
-      <p id="lanDescription">Scan this QR code with your phone camera on the same Wi-Fi network to live-preview directly in Safari or Chrome.</p>
+      <h2>Install on SparkBuild</h2>
+      <p id="lanDescription">On the same Wi-Fi, open SparkBuild on your phone → <strong>My Apps → + → Scan QR Code</strong> to install this mini-app directly.</p>
       <div class="qr-box" id="qrMount"></div>
+      <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px">SparkBuild LAN Install Link</div>
       <div class="url-copy">
-        <input type="text" id="lanBrowserUrl" readonly>
-        <button class="btn" id="btnCopyLanUrl">Copy</button>
+        <input type="text" id="lanNativeUrl" readonly>
+        <button class="btn" id="btnCopyNativeUrl">Copy</button>
       </div>
-      <div id="lanNativeWrap" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
-        <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px">SparkBuild App LAN Dev Endpoint (Pre-wired)</div>
+      <div id="lanBrowserWrap" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:650;color:var(--text-muted);margin-bottom:6px">Mobile Browser Preview URL (Optional)</div>
         <div class="url-copy">
-          <input type="text" id="lanNativeUrl" readonly>
-          <button class="btn" id="btnCopyNativeUrl">Copy</button>
+          <input type="text" id="lanBrowserUrl" readonly>
+          <button class="btn" id="btnCopyLanUrl">Copy</button>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:10px">
@@ -1078,11 +1108,34 @@
   <script>
     (function () {
       var DEVICES = {
-        iphone16pro: { label: 'iPhone 16 Pro', w: 393, h: 852, radius: 44, shellRadius: 54, hosted: true, safeTop: 59, safeBottom: 34, capsuleTop: 65, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 107, island: 'dynamic', homeIndicator: true },
-        iphonese:    { label: 'iPhone SE',     w: 375, h: 667, radius: 18, shellRadius: 28, hosted: true, safeTop: 20, safeBottom: 0,  capsuleTop: 26, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 68,  island: 'none',    homeIndicator: false },
-        android:     { label: 'Android Phone', w: 412, h: 915, radius: 34, shellRadius: 42, hosted: true, safeTop: 32, safeBottom: 24, capsuleTop: 38, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 80,  island: 'punch',   homeIndicator: true },
-        ipad:        { label: 'iPad Mini',     w: 744, h: 1024, radius: 22, shellRadius: 30, hosted: true, safeTop: 24, safeBottom: 20, capsuleTop: 30, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 72,  island: 'none',    homeIndicator: true },
-        desktop:     { label: 'Desktop Web',   w: 0,   h: 0,   radius: 12, shellRadius: 12, hosted: false, safeTop: 0, safeBottom: 0, capsuleTop: 0, capsuleHeight: 0, capsuleWidth: 0, capsuleRight: 0, contentTop: 16, island: 'none', homeIndicator: false }
+        iphone: {
+          label: 'iPhone',
+          w: 402, h: 874, radius: 56, shellRadius: 62, hosted: true,
+          safeTop: 62, safeBottom: 34, capsuleTop: 68, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 110,
+          homeIndicator: true,
+          bezel: { src: '/__sparkbuild__/bezels/iphone-18-pro.png', frameW: 450, frameH: 920, left: 24, top: 23.33 }
+        },
+        android: {
+          label: 'Android',
+          w: 412, h: 919, radius: 34, shellRadius: 42, hosted: true,
+          safeTop: 36, safeBottom: 24, capsuleTop: 42, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 84,
+          homeIndicator: true,
+          bezel: { src: '/__sparkbuild__/bezels/pixel-10-pro.png', frameW: 453.8, frameH: 955.3, left: 19, top: 19.3 }
+        },
+        ipad: {
+          label: 'iPad',
+          w: 755, h: 1157, radius: 22, shellRadius: 34, hosted: true,
+          safeTop: 24, safeBottom: 20, capsuleTop: 30, capsuleHeight: 32, capsuleWidth: 87, capsuleRight: 8, contentTop: 72,
+          homeIndicator: true,
+          bezel: { src: '/__sparkbuild__/bezels/ipad-mini.png', frameW: 886, frameH: 1288, left: 65.5, top: 65.5 }
+        },
+        desktop: {
+          label: 'Desktop',
+          w: 0, h: 0, radius: 12, shellRadius: 12, hosted: false,
+          safeTop: 0, safeBottom: 0, capsuleTop: 0, capsuleHeight: 0, capsuleWidth: 0, capsuleRight: 0, contentTop: 16,
+          homeIndicator: false,
+          bezel: null
+        }
       };
 
       var ALL_CAPS = [
@@ -1099,14 +1152,13 @@
       }
 
       var uiState = Object.assign({
-        device: 'iphone16pro',
+        device: 'iphone',
         landscape: false,
-        showCapsule: true,
-        showGuides: false,
         theme: 'dark',
         inspectorOpen: true,
         showAllCaps: false
       }, loadJson(UI_KEY, {}));
+      if (!DEVICES[uiState.device]) uiState.device = 'iphone';
 
       var previewConfig = Object.assign({
         strictBrowserMode: false,
@@ -1166,12 +1218,12 @@
       }
 
       function computeInsets() {
-        var d = DEVICES[uiState.device] || DEVICES.iphone16pro;
-        var hosted = d.hosted && uiState.showCapsule;
+        var d = DEVICES[uiState.device] || DEVICES.iphone;
+        var hosted = !!d.hosted;
         var safeTop = uiState.landscape && d.w > 0 && uiState.device !== 'ipad' ? 20 : d.safeTop;
         var safeBottom = uiState.landscape && d.w > 0 && uiState.device !== 'ipad' ? 21 : d.safeBottom;
-        var safeLeft = uiState.landscape && uiState.device === 'iphone16pro' ? 59 : 0;
-        var safeRight = uiState.landscape && uiState.device === 'iphone16pro' ? 59 : 0;
+        var safeLeft = uiState.landscape && uiState.device === 'iphone' ? 62 : 0;
+        var safeRight = uiState.landscape && uiState.device === 'iphone' ? 62 : 0;
         var capTop = hosted ? safeTop + 6 : 0;
         var contentTop = hosted ? safeTop + 48 : (safeTop + 16);
         return {
@@ -1193,20 +1245,18 @@
         document.documentElement.dataset.theme = uiState.theme;
         $('inspector').classList.toggle('collapsed', !uiState.inspectorOpen);
         $('btnInspector').classList.toggle('active', uiState.inspectorOpen);
-        $('btnCapsule').classList.toggle('active', uiState.showCapsule);
-        $('btnGuides').classList.toggle('active', uiState.showGuides);
 
-        Array.prototype.forEach.call($('deviceBar').querySelectorAll('.seg-btn'), function (b) {
+        Array.prototype.forEach.call($('deviceBar').querySelectorAll('.seg-btn[data-device]'), function (b) {
           b.classList.toggle('active', b.dataset.device === uiState.device);
         });
 
-        var d = DEVICES[uiState.device] || DEVICES.iphone16pro;
+        var d = DEVICES[uiState.device] || DEVICES.iphone;
         var isDesktop = uiState.device === 'desktop';
         var scaleWrap = $('scaleWrap');
         var shell = $('deviceShell');
         var screen = $('deviceScreen');
+        var bezelImg = $('bezelImg');
         var statusBar = $('statusBar');
-        var island = $('dynamicIsland');
         var capsule = $('sbCapsule');
         var home = $('homeIndicator');
 
@@ -1215,37 +1265,55 @@
 
         var ins = computeInsets();
         previewConfig.insets = ins;
-        previewConfig.showGuides = uiState.showGuides;
+        previewConfig.showGuides = false;
         saveState();
 
         if (isDesktop) {
+          shell.classList.remove('has-bezel');
+          shell.style.width = '';
+          shell.style.height = '';
+          screen.style.left = '';
+          screen.style.top = '';
           statusBar.style.display = 'none';
-          island.style.display = 'none';
           capsule.style.display = 'none';
           home.style.display = 'none';
-          $('deviceCaption').textContent = 'Desktop Browser · fluid width · content-top 16px';
+          $('deviceCaption').textContent = 'Desktop · fluid width · content-top 16px';
         } else {
+          var useBezel = !!(d.bezel && !uiState.landscape);
           var width = uiState.landscape ? d.h : d.w;
           var height = uiState.landscape ? d.w : d.h;
-          screen.style.width = width + 'px';
-          screen.style.height = height + 'px';
-          screen.style.borderRadius = d.radius + 'px';
-          shell.style.borderRadius = d.shellRadius + 'px';
+          var totalW, totalH;
+
+          if (useBezel) {
+            shell.classList.add('has-bezel');
+            shell.style.width = d.bezel.frameW + 'px';
+            shell.style.height = d.bezel.frameH + 'px';
+            screen.style.left = d.bezel.left + 'px';
+            screen.style.top = d.bezel.top + 'px';
+            screen.style.width = width + 'px';
+            screen.style.height = height + 'px';
+            screen.style.borderRadius = d.radius + 'px';
+            if (bezelImg.getAttribute('src') !== d.bezel.src) bezelImg.setAttribute('src', d.bezel.src);
+            totalW = d.bezel.frameW;
+            totalH = d.bezel.frameH;
+          } else {
+            shell.classList.remove('has-bezel');
+            shell.style.width = '';
+            shell.style.height = '';
+            screen.style.left = '';
+            screen.style.top = '';
+            screen.style.width = width + 'px';
+            screen.style.height = height + 'px';
+            screen.style.borderRadius = d.radius + 'px';
+            shell.style.borderRadius = d.shellRadius + 'px';
+            totalW = width + 24;
+            totalH = height + 24;
+          }
 
           statusBar.style.display = 'flex';
-          statusBar.classList.toggle('compact', ins.safeTop <= 32);
+          statusBar.classList.toggle('compact', ins.safeTop <= 36);
           statusBar.classList.toggle('light-text', ins.colorScheme === 'dark');
           statusBar.classList.toggle('dark-text', ins.colorScheme !== 'dark');
-
-          if (d.island === 'dynamic' && !uiState.landscape) {
-            island.style.display = 'flex';
-            island.classList.remove('punch-hole');
-          } else if (d.island === 'punch' && !uiState.landscape) {
-            island.style.display = 'flex';
-            island.classList.add('punch-hole');
-          } else {
-            island.style.display = 'none';
-          }
 
           capsule.style.display = ins.hosted ? 'flex' : 'none';
           capsule.style.top = ins.capsuleTop + 'px';
@@ -1258,7 +1326,7 @@
           home.style.display = d.homeIndicator ? 'block' : 'none';
           $('deviceCaption').textContent = d.label + ' (' + width + '×' + height + ') · safe-top ' + ins.safeTop + 'px · content-top ' + ins.contentTop + 'px · safe-bottom ' + ins.safeBottom + 'px';
 
-          fitDeviceToStage(width + 24, height + 24);
+          fitDeviceToStage(totalW, totalH);
         }
 
         sendToFrame('setConfig', { config: previewConfig });
@@ -1450,10 +1518,12 @@
         var txt = $('islandText');
         if (!activity) {
           island.classList.remove('activity-active');
+          island.style.display = 'none';
           dot.style.display = 'none';
           txt.textContent = '';
           return;
         }
+        island.style.display = 'flex';
         island.classList.add('activity-active');
         dot.style.display = 'block';
         var label = activity.title || 'Live Activity';
@@ -1521,13 +1591,14 @@
 
       function renderLanModal() {
         if (!meta) return;
+        var installLink = meta.lanInstallLink || ('pocketapps://import?url=' + encodeURIComponent(location.origin + '/__sparkbuild__/bundle.zip') + '&token=' + encodeURIComponent(meta.token || ''));
         var mobileUrl = meta.lanAppUrl || (location.origin + '/app/');
+        $('lanNativeUrl').value = installLink;
         $('lanBrowserUrl').value = mobileUrl;
-        $('lanNativeUrl').value = meta.lanDeepLink || ('pocketapps://dev?url=' + encodeURIComponent(location.origin) + '&token=' + encodeURIComponent(meta.token || ''));
-        if (meta.lanEnabled && meta.lanAppUrl) {
-          $('lanDescription').textContent = 'Scan with your phone camera on the same Wi-Fi network to live-preview with automatic hot reload in Safari or Chrome.';
+        if (meta.lanEnabled && meta.lanInstallLink) {
+          $('lanDescription').innerHTML = 'On the same Wi-Fi, open SparkBuild on your phone → <strong>My Apps → + → Scan QR Code</strong> to install directly.';
         } else {
-          $('lanDescription').textContent = 'Server is bound to localhost only. Restart with --lan to expose a Wi-Fi QR code for your phone.';
+          $('lanDescription').textContent = 'Server is bound to localhost only (--local). Restart without --local to generate a Wi-Fi QR code for your phone.';
         }
         $('qrMount').innerHTML = meta.qrSvg || '<div style="padding:20px;color:#333">QR unavailable</div>';
       }
@@ -1588,15 +1659,13 @@
 
       // Controls
       $('deviceBar').addEventListener('click', function (e) {
-        var btn = e.target.closest('.seg-btn');
+        var btn = e.target.closest('.seg-btn[data-device]');
         if (!btn) return;
         uiState.device = btn.dataset.device;
         applyLayout();
       });
 
       $('btnRotate').onclick = function () { uiState.landscape = !uiState.landscape; applyLayout(); };
-      $('btnCapsule').onclick = function () { uiState.showCapsule = !uiState.showCapsule; applyLayout(); };
-      $('btnGuides').onclick = function () { uiState.showGuides = !uiState.showGuides; applyLayout(); };
       $('btnTheme').onclick = function () { uiState.theme = uiState.theme === 'dark' ? 'light' : 'dark'; applyLayout(); };
       $('btnInspector').onclick = function () { uiState.inspectorOpen = !uiState.inspectorOpen; applyLayout(); };
       $('btnReload').onclick = function () { appFrame.contentWindow.location.reload(); };
@@ -1614,7 +1683,7 @@
       $('btnCloseLan').onclick = function () { $('lanModal').classList.remove('open'); };
       $('lanModal').onclick = function (e) { if (e.target === $('lanModal')) $('lanModal').classList.remove('open'); };
       $('btnCopyLanUrl').onclick = function () { copyText($('lanBrowserUrl').value, 'Mobile URL copied!'); };
-      $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, 'Dev link copied!'); };
+      $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, 'Install link copied!'); };
 
       // Capsule buttons
       $('capMenuBtn').onclick = function (e) {
@@ -1632,9 +1701,7 @@
         var act = btn.dataset.capAct;
         $('capsuleMenu').classList.remove('open');
         if (act === 'reload') appFrame.contentWindow.location.reload();
-        else if (act === 'guides') { uiState.showGuides = !uiState.showGuides; applyLayout(); }
         else if (act === 'clearData') sendToFrame('clearData');
-        else if (act === 'standalone') window.open('/app/', '_blank', 'noopener');
       });
 
       // Tabs
