@@ -882,6 +882,58 @@
     }
     .modal-card h2 { margin: 0 0 6px; font-size: 16px; }
     .modal-card p { margin: 0 0 14px; color: var(--text-muted); line-height: 1.5; }
+    .modal-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .native-cap-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(8, 170, 127, 0.30);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .native-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .native-qr-wrap .qr-box {
+      margin-bottom: 8px;
+      padding: 10px;
+    }
+    .native-qr-wrap .qr-box svg {
+      width: 156px;
+      height: 156px;
+    }
+    .native-qr-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
     .qr-box {
       display: flex;
       justify-content: center;
@@ -1079,22 +1131,7 @@
         <div class="tab-panel" id="panel-sdk">
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Runtime Mode</span>
-              <button class="btn" id="btnResetGrants" style="padding:3px 8px;font-size:11px">Reset Grants</button>
-            </div>
-            <div class="toggle-row">
-              <div>
-                <label for="chkStrictMode">Strict Browser Export Mode</label>
-                <div class="toggle-sub">Disable mocks; reproduce exact standalone browser export.</div>
-              </div>
-              <input type="checkbox" id="chkStrictMode">
-            </div>
-            <div class="toggle-row">
-              <div>
-                <label for="chkAutoAllow">Auto-Allow Permissions</label>
-                <div class="toggle-sub">Skip simulated consent prompts for native calls.</div>
-              </div>
-              <input type="checkbox" id="chkAutoAllow">
+              <span class="section-title">Preview Settings</span>
             </div>
             <div class="toggle-row">
               <div>
@@ -1109,20 +1146,15 @@
             </div>
           </div>
 
-          <div class="section" id="widgetSection" style="display:none">
-            <div class="section-head">
-              <span class="section-title">Live Widget Preview</span>
-              <span class="tab-badge" id="widgetRevBadge">rev 0</span>
-            </div>
-            <div id="widgetPreviewMount"></div>
-          </div>
-
           <div class="section">
             <div class="section-head">
-              <span class="section-title">Capability Overrides</span>
-              <button class="btn" id="btnToggleAllCaps" style="padding:3px 8px;font-size:11px">Show All 14</button>
+              <span class="section-title">Native Capabilities</span>
+              <button class="btn" id="btnOpenLanFromSdk" style="padding:3px 8px;font-size:11px">Real Device QR</button>
             </div>
-            <div class="cap-grid" id="capGrid"></div>
+            <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;margin-bottom:8px">
+              Native phone APIs are not mocked in desktop preview. Triggering them prompts to install and test on a real phone in SparkBuild.
+            </div>
+            <div class="file-chips" id="nativeCapsList"></div>
           </div>
 
           <div class="section">
@@ -1168,6 +1200,24 @@
           </div>
         </div>
       </aside>
+    </div>
+  </div>
+
+  <!-- Native Phone Capability Notice Modal -->
+  <div class="modal-overlay" id="nativeModal">
+    <div class="modal-card">
+      <div class="modal-eyebrow">Native Phone Capability</div>
+      <h2 id="nativeModalTitle">Please Test on a Real Device</h2>
+      <div class="native-cap-chip" id="nativeModalChip">Native Capability</div>
+      <p id="nativeModalDesc">This feature uses a native phone capability that is not simulated on desktop. Install this mini-app in SparkBuild on your phone to test it on a real device.</p>
+      <div class="native-qr-wrap" id="nativeQrWrap">
+        <div class="qr-box" id="nativeQrMount"></div>
+        <div class="native-qr-hint" id="nativeQrHint">On the same Wi-Fi, open SparkBuild → <strong>My Apps → + → Scan QR Code</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="btnNativeCopyLink" type="button">Copy Install Link</button>
+        <button class="btn primary" id="btnCloseNative" type="button">Got it</button>
+      </div>
     </div>
   </div>
 
@@ -1230,12 +1280,6 @@
         }
       };
 
-      var ALL_CAPS = [
-        'camera', 'microphone', 'photos', 'files', 'notify', 'calendar',
-        'reminders', 'widgets', 'liveActivities', 'biometrics', 'contacts',
-        'ai', 'speech', 'alarms'
-      ];
-
       var CONFIG_KEY = '__sparkbuild_preview_config_v1__';
       var UI_KEY = '__sparkbuild_workbench_ui_v1__';
 
@@ -1247,17 +1291,12 @@
         device: 'iphone',
         landscape: false,
         theme: 'dark',
-        inspectorOpen: true,
-        showAllCaps: false
+        inspectorOpen: true
       }, loadJson(UI_KEY, {}));
       if (!DEVICES[uiState.device]) uiState.device = 'iphone';
 
       var previewConfig = Object.assign({
-        strictBrowserMode: false,
-        autoAllow: false,
-        showGuides: false,
-        insets: {},
-        capabilityStates: {}
+        insets: {}
       }, loadJson(CONFIG_KEY, {}));
 
       var meta = null;
@@ -1523,36 +1562,41 @@
           return '<span class="file-chip">' + escapeHtml(f) + '</span>';
         }).join('');
 
-        renderCapabilitiesGrid();
+        renderNativeCapsList();
         renderLanModal();
       }
 
-      function renderCapabilitiesGrid() {
+      function renderNativeCapsList() {
         var declared = (meta && meta.capabilities) || [];
-        var list = uiState.showAllCaps ? ALL_CAPS : (declared.length ? declared : ALL_CAPS.slice(0, 6));
-        $('btnToggleAllCaps').textContent = uiState.showAllCaps ? 'Declared Only' : 'Show All 14';
-        var grid = $('capGrid');
-        grid.innerHTML = '';
-        list.forEach(function (cap) {
-          var isDecl = declared.indexOf(cap) >= 0;
-          var cur = (previewConfig.capabilityStates && previewConfig.capabilityStates[cap]) || (previewConfig.autoAllow ? 'allow' : 'prompt');
-          var row = document.createElement('div');
-          row.className = 'cap-row';
-          row.innerHTML = '<span class="cap-name">' + escapeHtml(cap) + (isDecl ? '<span class="cap-tag">used</span>' : '') + '</span>'
-            + '<select class="mini-select" data-cap="' + cap + '">'
-            + '<option value="prompt"' + (cur === 'prompt' ? ' selected' : '') + '>Prompt</option>'
-            + '<option value="allow"' + (cur === 'allow' ? ' selected' : '') + '>Allow</option>'
-            + '<option value="deny"' + (cur === 'deny' ? ' selected' : '') + '>Deny</option>'
-            + '<option value="unavailable"' + (cur === 'unavailable' ? ' selected' : '') + '>Unavailable</option>'
-            + '</select>';
-          row.querySelector('select').onchange = function (e) {
-            previewConfig.capabilityStates = previewConfig.capabilityStates || {};
-            previewConfig.capabilityStates[cap] = e.target.value;
-            saveState();
-            sendToFrame('setConfig', { config: previewConfig });
-          };
-          grid.appendChild(row);
-        });
+        var mount = $('nativeCapsList');
+        if (!declared.length) {
+          mount.innerHTML = '<span style="font-size:11.5px;color:var(--text-muted)">No native capabilities declared (pure offline web / Pocket.data).</span>';
+          return;
+        }
+        mount.innerHTML = declared.map(function (cap) {
+          return '<span class="file-chip">' + escapeHtml(cap) + '</span>';
+        }).join('');
+      }
+
+      function showNativeRequiredModal(info) {
+        var label = (info && info.label) || 'Native Capability';
+        var method = (info && info.method) ? ('Pocket.' + info.method) : '';
+        $('nativeModalTitle').textContent = label + ' Requires a Real Device';
+        $('nativeModalChip').textContent = method ? (label + ' · ' + method) : label;
+        $('nativeModalDesc').textContent = 'This action uses a native phone capability (' + label + ') and is not mocked in desktop browser preview. Please install and test this mini-app in SparkBuild on a real phone.';
+        var lanReady = !!(meta && meta.lanEnabled && meta.lanInstallLink && meta.qrSvg);
+        if (lanReady) {
+          $('nativeQrMount').innerHTML = meta.qrSvg;
+          $('nativeQrHint').innerHTML = 'On the same Wi-Fi, open SparkBuild → <strong>My Apps → + → Scan QR Code</strong>';
+          $('nativeQrWrap').style.display = 'flex';
+          $('btnNativeCopyLink').style.display = 'inline-flex';
+        } else {
+          $('nativeQrMount').innerHTML = '';
+          $('nativeQrHint').textContent = 'Restart sparkbuild_preview.py without --local (or export ZIP) to install on your phone.';
+          $('nativeQrWrap').style.display = 'flex';
+          $('btnNativeCopyLink').style.display = 'none';
+        }
+        $('nativeModal').classList.add('open');
       }
 
       function renderSdkCalls() {
@@ -1563,9 +1607,14 @@
           return;
         }
         container.innerHTML = sdkCalls.slice(0, 60).map(function (c) {
-          var badge = c.ok
-            ? '<span class="pill ok" style="padding:1px 6px;font-size:10px">OK</span>'
-            : '<span class="pill err" style="padding:1px 6px;font-size:10px">' + escapeHtml((c.error && c.error.code) || 'ERR') + '</span>';
+          var badge;
+          if (c.ok) {
+            badge = '<span class="pill ok" style="padding:1px 6px;font-size:10px">OK</span>';
+          } else if (c.error && c.error.requiresRealDevice) {
+            badge = '<span class="pill warn" style="padding:1px 6px;font-size:10px">REAL DEVICE</span>';
+          } else {
+            badge = '<span class="pill err" style="padding:1px 6px;font-size:10px">' + escapeHtml((c.error && c.error.code) || 'ERR') + '</span>';
+          }
           var detail = c.ok ? c.result : c.error;
           return '<details class="call-item"><summary class="call-head" style="cursor:pointer">'
             + '<span class="call-method">' + escapeHtml(c.method) + '</span>'
@@ -1574,54 +1623,6 @@
             + '<pre class="code-pre">args: ' + escapeHtml(JSON.stringify(c.args, null, 2)) + '\n\n' + (c.ok ? 'result: ' : 'error: ') + escapeHtml(JSON.stringify(detail, null, 2)) + '</pre>'
             + '</details>';
         }).join('');
-      }
-
-      function renderWidget(widget) {
-        var sec = $('widgetSection');
-        if (!widget || !widget.card) {
-          sec.style.display = 'none';
-          return;
-        }
-        sec.style.display = 'block';
-        $('widgetRevBadge').textContent = 'rev ' + (widget.revision || 0);
-        var card = widget.card;
-        var html = '<div class="widget-preview"><div class="widget-title">' + escapeHtml(card.title || 'Widget') + '</div>';
-        if (card.subtitle) html += '<div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px">' + escapeHtml(card.subtitle) + '</div>';
-        if (card.template === 'progress') {
-          var pct = card.goal > 0 ? Math.max(0, Math.min(100, Math.round((card.value / card.goal) * 100))) : 0;
-          html += '<div class="widget-metric">' + escapeHtml(card.value) + ' / ' + escapeHtml(card.goal) + (card.unit ? ' <span style="font-size:13px;font-weight:500">' + escapeHtml(card.unit) + '</span>' : '') + '</div>';
-          html += '<div class="widget-bar"><div style="width:' + pct + '%;' + (card.accent ? 'background:' + escapeHtml(card.accent) : '') + '"></div></div>';
-        } else if (card.template === 'checklist' && Array.isArray(card.items)) {
-          html += card.items.map(function (it) {
-            return '<div style="font-size:12px;margin-top:3px">' + (it.completed ? '☑ ' : '☐ ') + escapeHtml(it.title) + '</div>';
-          }).join('');
-        } else if (card.template === 'timer') {
-          html += '<div class="widget-metric">⏱ Timer</div><div style="font-size:11px;color:var(--text-muted)">Ends: ' + escapeHtml(card.endDate || '') + '</div>';
-        } else {
-          html += '<div class="widget-metric">' + escapeHtml(card.value != null ? card.value : '') + (card.unit ? ' ' + escapeHtml(card.unit) : '') + '</div>';
-        }
-        html += '</div>';
-        $('widgetPreviewMount').innerHTML = html;
-      }
-
-      function renderLiveActivity(activity) {
-        var island = $('dynamicIsland');
-        var dot = $('islandDot');
-        var txt = $('islandText');
-        if (!activity) {
-          island.classList.remove('activity-active');
-          island.style.display = 'none';
-          dot.style.display = 'none';
-          txt.textContent = '';
-          return;
-        }
-        island.style.display = 'flex';
-        island.classList.add('activity-active');
-        dot.style.display = 'block';
-        var label = activity.title || 'Live Activity';
-        if (activity.template === 'progress' && activity.goal) label += ' · ' + activity.value + '/' + activity.goal;
-        else if (activity.template === 'metric' && activity.value != null) label += ' · ' + activity.value + (activity.unit ? ' ' + activity.unit : '');
-        txt.textContent = label;
       }
 
       function renderData(snap) {
@@ -1723,8 +1724,8 @@
         if (!msg || !msg.__sparkbuild) return;
         if (msg.type === 'frameReady') {
           sendToFrame('setConfig', { config: previewConfig });
-          renderWidget(msg.widget);
-          renderLiveActivity(msg.activity);
+        } else if (msg.type === 'nativeRequired') {
+          showNativeRequiredModal(msg);
         } else if (msg.type === 'sdkCall' && msg.call) {
           sdkCalls.unshift(msg.call);
           if (sdkCalls.length > 100) sdkCalls.pop();
@@ -1735,10 +1736,6 @@
           renderConsole();
         } else if (msg.type === 'dataSnapshot') {
           renderData(msg.snapshot);
-        } else if (msg.type === 'widget') {
-          renderWidget(msg.widget);
-        } else if (msg.type === 'activity') {
-          renderLiveActivity(msg.activity);
         } else if (msg.type === 'haptic') {
           var shell = $('deviceShell');
           shell.classList.remove('haptic-pulse');
@@ -1778,8 +1775,14 @@
         $('btnLan').classList.toggle('open', open);
       }
       $('btnLan').onclick = function () { setLanModalOpen(true); };
+      $('btnOpenLanFromSdk').onclick = function () { setLanModalOpen(true); };
       $('btnCloseLan').onclick = function () { setLanModalOpen(false); };
       $('lanModal').onclick = function (e) { if (e.target === $('lanModal')) setLanModalOpen(false); };
+      $('btnCloseNative').onclick = function () { $('nativeModal').classList.remove('open'); };
+      $('nativeModal').onclick = function (e) { if (e.target === $('nativeModal')) $('nativeModal').classList.remove('open'); };
+      $('btnNativeCopyLink').onclick = function () {
+        if (meta && meta.lanInstallLink) copyText(meta.lanInstallLink, 'Install link copied!');
+      };
       $('btnCopyLanUrl').onclick = function () { copyText($('lanBrowserUrl').value, 'Mobile URL copied!'); };
       $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, 'Install link copied!'); };
 
@@ -1814,31 +1817,12 @@
       });
 
       // Inspector Controls
-      $('chkStrictMode').checked = !!previewConfig.strictBrowserMode;
-      $('chkStrictMode').onchange = function () {
-        previewConfig.strictBrowserMode = $('chkStrictMode').checked;
-        saveState();
-        sendToFrame('setConfig', { config: previewConfig });
-      };
-      $('chkAutoAllow').checked = !!previewConfig.autoAllow;
-      $('chkAutoAllow').onchange = function () {
-        previewConfig.autoAllow = $('chkAutoAllow').checked;
-        saveState();
-        renderCapabilitiesGrid();
-        sendToFrame('setConfig', { config: previewConfig });
-      };
       $('selAppScheme').value = (previewConfig.insets && previewConfig.insets.colorScheme) || 'auto';
       $('selAppScheme').onchange = function () {
         previewConfig.insets = previewConfig.insets || {};
         previewConfig.insets.colorScheme = $('selAppScheme').value;
         applyLayout();
       };
-      $('btnToggleAllCaps').onclick = function () {
-        uiState.showAllCaps = !uiState.showAllCaps;
-        saveState();
-        renderCapabilitiesGrid();
-      };
-      $('btnResetGrants').onclick = function () { sendToFrame('resetGrants'); };
       $('btnClearCalls').onclick = function () { sdkCalls = []; renderSdkCalls(); };
       $('btnRefreshData').onclick = function () { sendToFrame('requestData'); };
       $('btnClearData').onclick = function () { sendToFrame('clearData'); };

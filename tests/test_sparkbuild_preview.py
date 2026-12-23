@@ -105,12 +105,13 @@ class SparkBuildPreviewTests(unittest.TestCase):
                         'data-device="ipad"',
                         'data-device="desktop"',
                         'id="btnLan"',
+                        'id="nativeModal"',
                         '/__sparkbuild__/bezels/iphone-18-pro.png',
                         '/__sparkbuild__/bezels/pixel-10-pro.png',
                         '/__sparkbuild__/bezels/ipad-mini.png',
                     ):
                         self.assertIn(expected, body)
-                    for removed in ("iPhone SE", 'id="btnCapsule"', 'id="btnGuides"', "Open /app/"):
+                    for removed in ("iPhone SE", 'id="btnCapsule"', 'id="btnGuides"', "Open /app/", "Capability Overrides", "chkStrictMode", "chkAutoAllow"):
                         self.assertNotIn(removed, body)
 
                 for bezel_name in ("iphone-18-pro.png", "pixel-10-pro.png", "ipad-mini.png"):
@@ -145,6 +146,8 @@ class SparkBuildPreviewTests(unittest.TestCase):
                     self.assertIn("window.__pocketAutoBoot = false;", boot_js)
                     self.assertIn("window.__sparkbuildRuntime", boot_js)
                     self.assertIn("__sparkbuildPreviewBridgeInstalled", boot_js)
+                    self.assertIn("nativeRequired", boot_js)
+                    self.assertNotIn("mockNativeCall", boot_js)
 
                 # 5. Meta endpoint reports clean validation, schema, and launcher icon
                 with urllib.request.urlopen(f"{base}/__sparkbuild__/meta") as resp:

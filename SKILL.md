@@ -29,7 +29,7 @@ Follow this exact loop every time:
      python3 scripts/sparkbuild_preview.py <project_dir> --open
      # LAN QR direct install into SparkBuild is enabled by default; pass --local to bind localhost only
      ```
-   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), previews inside official iPhone / Android / iPad bezels and Desktop layout, runs live validation, mocks native capabilities interactively, exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors, and displays a Wi-Fi QR code that installs directly into SparkBuild on iOS & Android via **My Apps → `+` → Scan QR Code**.
+   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), previews inside official iPhone / Android / iPad bezels and Desktop layout, runs live validation, prompts you to test on a real phone whenever a native capability is invoked (no mocks), exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors, and displays a Wi-Fi QR code that installs directly into SparkBuild on iOS & Android via **My Apps → `+` → Scan QR Code**.
 
 4. **Validate & package with `sparkbuild_pack.py` (mandatory)**
    - Always run the bundled validator/packager before delivering:
