@@ -297,6 +297,77 @@
     .btn.primary:hover { background: var(--accent-hover); }
     .btn.icon-only { padding: 6px 8px; }
 
+    /* Topbar Language Switcher */
+    .lang-picker {
+      position: relative;
+    }
+    .btn-lang {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+    }
+    .btn-lang svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .btn-lang .lang-short {
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 176px;
+      padding: 5px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 60;
+    }
+    .lang-menu.open { display: flex; }
+    .lang-menu-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+    .lang-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .lang-opt:hover { background: var(--surface-2); }
+    .lang-opt.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .lang-opt .lang-check {
+      font-size: 11px;
+      opacity: 0;
+    }
+    .lang-opt.active .lang-check { opacity: 1; }
+
     /* Validation Ribbon */
     .validator-ribbon {
       flex-shrink: 0;
@@ -1037,6 +1108,26 @@
       <div class="actions">
         <button class="btn icon-only" id="btnRotate" data-i18n-title="rotateTooltip" title="Toggle Portrait / Landscape">↻</button>
         <button class="btn icon-only" id="btnTheme" data-i18n-title="themeTooltip" title="Switch Workbench Light / Dark theme">◐</button>
+        <div class="lang-picker" id="langPicker">
+          <button class="btn btn-lang" id="btnLang" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-title="workbenchLanguage" title="Language">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/>
+              <path d="M2 8h12M8 2a9 9 0 0 1 2.4 6A9 9 0 0 1 8 14a9 9 0 0 1-2.4-6A9 9 0 0 1 8 2z"/>
+            </svg>
+            <span class="lang-short" id="langShortLabel">EN</span>
+          </button>
+          <div class="lang-menu" id="langMenu" role="menu">
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="auto"><span data-i18n="langAutoBrowser">Auto (Browser)</span><span class="lang-check">✓</span></button>
+            <div class="lang-menu-sep" aria-hidden="true"></div>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="en"><span>English</span><span class="lang-check">✓</span></button>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="zh-Hans"><span>简体中文</span><span class="lang-check">✓</span></button>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="zh-Hant"><span>繁體中文</span><span class="lang-check">✓</span></button>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="ja"><span>日本語</span><span class="lang-check">✓</span></button>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="ko"><span>한국어</span><span class="lang-check">✓</span></button>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="de"><span>Deutsch</span><span class="lang-check">✓</span></button>
+            <button class="lang-opt" type="button" role="menuitemradio" data-lang="fr"><span>Français</span><span class="lang-check">✓</span></button>
+          </div>
+        </div>
         <button class="btn" id="btnReload" data-i18n="reload" data-i18n-title="reloadTooltip" title="Reload preview frame">Reload</button>
         <button class="btn" id="btnInspector" data-i18n="inspector" data-i18n-title="inspectorTooltip" title="Toggle Inspector Panel">Inspector</button>
         <button class="btn primary" id="btnExport" data-i18n="exportZip">Export ZIP</button>
@@ -1340,14 +1431,40 @@
       var $ = function (id) { return document.getElementById(id); };
       var appFrame = $('appFrame');
 
+      var LANG_SHORT = {
+        en: 'EN',
+        'zh-Hans': '简中',
+        'zh-Hant': '繁中',
+        ja: '日本語',
+        ko: '한국어',
+        de: 'DE',
+        fr: 'FR'
+      };
+
+      function setWorkbenchLang(langValue) {
+        uiState.lang = langValue || 'auto';
+        previewConfig.lang = uiState.lang;
+        saveState();
+        applyI18n();
+        applyLayout();
+      }
+
       function applyI18n() {
         var lang = activeLang();
+        var selectedPref = uiState.lang || 'auto';
         document.documentElement.lang = lang;
         Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (el) {
           el.textContent = t(el.dataset.i18n);
         });
         Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-title]'), function (el) {
           el.setAttribute('title', t(el.dataset.i18nTitle));
+        });
+        $('langShortLabel').textContent = LANG_SHORT[lang] || 'EN';
+        $('selWorkbenchLang').value = selectedPref;
+        Array.prototype.forEach.call($('langMenu').querySelectorAll('.lang-opt'), function (opt) {
+          var isAct = opt.dataset.lang === selectedPref;
+          opt.classList.toggle('active', isAct);
+          opt.setAttribute('aria-checked', isAct ? 'true' : 'false');
         });
         if (meta) {
           renderMeta(meta);
@@ -1856,16 +1973,45 @@
       $('btnCopyLanUrl').onclick = function () { copyText($('lanBrowserUrl').value, t('toastMobileUrlCopied')); };
       $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, t('toastInstallLinkCopied')); };
 
+      // Topbar language menu
+      function setLangMenuOpen(open) {
+        $('langMenu').classList.toggle('open', open);
+        $('btnLang').classList.toggle('active', open);
+        $('btnLang').setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      $('btnLang').onclick = function (e) {
+        e.stopPropagation();
+        $('capsuleMenu').classList.remove('open');
+        setLangMenuOpen(!$('langMenu').classList.contains('open'));
+      };
+      $('langMenu').addEventListener('click', function (e) {
+        var opt = e.target.closest('.lang-opt');
+        if (!opt) return;
+        e.stopPropagation();
+        setLangMenuOpen(false);
+        setWorkbenchLang(opt.dataset.lang);
+      });
+
       // Capsule buttons
       $('capMenuBtn').onclick = function (e) {
         e.stopPropagation();
+        setLangMenuOpen(false);
         $('capsuleMenu').classList.toggle('open');
       };
       $('capCloseBtn').onclick = function () {
         $('capsuleMenu').classList.remove('open');
         appFrame.contentWindow.location.reload();
       };
-      document.addEventListener('click', function () { $('capsuleMenu').classList.remove('open'); });
+      document.addEventListener('click', function () {
+        $('capsuleMenu').classList.remove('open');
+        setLangMenuOpen(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          $('capsuleMenu').classList.remove('open');
+          setLangMenuOpen(false);
+        }
+      });
       $('capsuleMenu').addEventListener('click', function (e) {
         var btn = e.target.closest('button');
         if (!btn) return;
@@ -1895,11 +2041,7 @@
       };
       $('selWorkbenchLang').value = uiState.lang || 'auto';
       $('selWorkbenchLang').onchange = function () {
-        uiState.lang = $('selWorkbenchLang').value;
-        previewConfig.lang = uiState.lang;
-        saveState();
-        applyI18n();
-        applyLayout();
+        setWorkbenchLang($('selWorkbenchLang').value);
       };
       $('btnClearCalls').onclick = function () { sdkCalls = []; renderSdkCalls(); };
       $('btnRefreshData').onclick = function () { sendToFrame('requestData'); };

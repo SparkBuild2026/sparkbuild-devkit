@@ -106,6 +106,8 @@ class SparkBuildPreviewTests(unittest.TestCase):
                         'data-device="ipad"',
                         'data-device="desktop"',
                         'id="btnLan"',
+                        'id="btnLang"',
+                        'id="langMenu"',
                         'id="nativeModal"',
                         '/__sparkbuild__/bezels/iphone-18-pro.png',
                         '/__sparkbuild__/bezels/pixel-10-pro.png',
