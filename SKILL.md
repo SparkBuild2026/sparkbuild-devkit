@@ -85,7 +85,7 @@ Follow this exact loop every time:
 - **NEVER** load Lucide from a CDN, and never use `data-lucide="..."` or `lucide.createIcons()`.
 - Do not hand-write SVG files inside `assets/lucide/` — let `sparkbuild_pack.py` populate the exact official SVGs from `PocketLucideIcons-v0.525.0.json`. (Custom bespoke SVG graphics outside `assets/lucide/`, such as `assets/logo.svg` or inline `<svg>`, are completely fine.)
 
-### Manifest (`pocket.json`)
+### Manifest (`pocket.json`) & Launcher Icon
 - Every SparkBuild ZIP must include `pocket.json` at the project root:
   ```json
   {
@@ -93,7 +93,11 @@ Follow this exact loop every time:
     "formatVersion": 2,
     "app": {
       "name": "Habit Tracker",
-      "description": "Track daily habits and streaks offline"
+      "description": "Track daily habits and streaks offline",
+      "icon": {
+        "symbol": "flame",
+        "color": "orange"
+      }
     },
     "runtime": {
       "entry": "index.html",
@@ -106,6 +110,7 @@ Follow this exact loop every time:
     }
   }
   ```
+- **Launcher Icon (`app.icon`) — match mobile SparkBuild**: Always choose a theme-appropriate official `symbol` and `color` from [`references/skills/icons.md`](references/skills/icons.md) (18 official colors × 257 official Lucide symbols) and set `app.icon` in `pocket.json`. `sparkbuild_pack.py pack` validates `app.icon` (or auto-selects a fitting icon if omitted) and embeds SparkBuild-compatible launcher-icon metadata (`pocket.info.json`) inside the `.zip` so imported mini-apps display the exact same gradient + white Lucide icon on iOS and Android as mini-apps created on mobile. (Never author `pocket.info.json` manually in the source folder.)
 - Only list official capability IDs in `capabilities.required` / `capabilities.optional`:
   `camera`, `microphone`, `photos`, `files`, `notify`, `calendar`, `reminders`, `widgets`, `liveActivities`, `biometrics`, `contacts`, `ai`, `speech`, `alarms`.
 - Do **not** add `data`, `media`, `haptics`, `ocr`, `share`, `open`, `screen`, `print`, `translate`, `vision`, or `scan` to `capabilities` (note: `Pocket.scan.*` uses `camera`; `Pocket.files.exportPDF` uses `files`; `Pocket.camera.recordVideo` uses `camera` + `microphone`; `Pocket.speech.transcribe` live dictation uses `speech` + `microphone`).

@@ -50,7 +50,11 @@ Required at the project root:
   "formatVersion": 2,
   "app": {
     "name": "My Mini App",
-    "description": "Concise summary of what this mini app does"
+    "description": "Concise summary of what this mini app does",
+    "icon": {
+      "symbol": "book-open",
+      "color": "orange"
+    }
   },
   "runtime": {
     "entry": "index.html",
@@ -73,6 +77,7 @@ Required at the project root:
 - `formatVersion`: MUST be `2`.
 - `app.name`: MUST be a non-empty string. (For Chinese names, 2–5 characters look cleanest on the home grid.)
 - `app.description`: string summarizing the app's purpose.
+- `app.icon`: recommended object `{ "symbol": "<official-catalog-symbol>", "color": "<official-color-id>" }` matching SparkBuild's 257 official Lucide launcher symbols and 18 official gradient colors (`references/skills/icons.md`). `sparkbuild_pack.py pack` validates `app.icon` (auto-selecting a theme-matched fallback if omitted) and embeds dual-compatible `pocket.info.json` inside the `.zip` so both iOS and Android show the identical gradient + white Lucide launcher icon on import.
 - `runtime.entry`: MUST be `"index.html"`.
 - `runtime.sdkVersion`: MUST be `2`.
 - `runtime.allowsPageZoom`: optional boolean (default `false`; omit or set `false` unless zooming is intentionally needed).

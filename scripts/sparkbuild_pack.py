@@ -14,7 +14,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import dataclasses
+import hashlib
 import io
 import json
 import math
@@ -140,6 +142,66 @@ def load_contract() -> Dict[str, Any]:
     return dict(DEFAULT_CONTRACT)
 
 
+DEFAULT_ICON_COLORS: List[Dict[str, str]] = [
+    {"id": "red", "hex": "#E84B48"},
+    {"id": "coral", "hex": "#F47B67"},
+    {"id": "orange", "hex": "#EF8E32"},
+    {"id": "yellow", "hex": "#E6B72E"},
+    {"id": "lime", "hex": "#91AC36"},
+    {"id": "green", "hex": "#3A9C65"},
+    {"id": "mint", "hex": "#08AA7F"},
+    {"id": "teal", "hex": "#299C9A"},
+    {"id": "cyan", "hex": "#319EBF"},
+    {"id": "sky", "hex": "#479FDA"},
+    {"id": "blue", "hex": "#4073D5"},
+    {"id": "indigo", "hex": "#5C5FCC"},
+    {"id": "violet", "hex": "#8161CF"},
+    {"id": "purple", "hex": "#A45DC2"},
+    {"id": "pink", "hex": "#D65C9E"},
+    {"id": "rose", "hex": "#CE667F"},
+    {"id": "brown", "hex": "#99745D"},
+    {"id": "gray", "hex": "#7E8792"},
+]
+
+DEFAULT_APP_ICON: Dict[str, str] = {"symbol": "house", "color": "mint"}
+
+ICON_KEYWORD_RULES: List[Tuple[Tuple[str, ...], str, str]] = [
+    (("diary", "journal", "日记", "手账", "随笔"), "book-open", "orange"),
+    (("note", "memo", "笔记", "备忘"), "square-pen", "yellow"),
+    (("water", "drink", "hydrat", "喝水", "饮水"), "droplet", "sky"),
+    (("coffee", "cafe", "tea", "咖啡", "茶"), "coffee", "brown"),
+    (("budget", "expense", "money", "finance", "ledger", "记账", "账本", "消费", "财务", "开销"), "wallet", "green"),
+    (("habit", "streak", "todo", "task", "checklist", "打卡", "习惯", "待办", "清单"), "list-checks", "mint"),
+    (("pomodoro", "timer", "countdown", "stopwatch", "番茄", "计时", "倒计时"), "timer", "coral"),
+    (("alarm", "clock", "闹钟", "时钟"), "alarm-clock", "orange"),
+    (("calendar", "schedule", "event", "日历", "日程"), "calendar", "blue"),
+    (("calculator", "calc", "convert", "unit", "计算", "换算"), "calculator", "indigo"),
+    (("camera", "photo", "gallery", "拍照", "相册", "摄影"), "camera", "violet"),
+    (("voice", "audio", "record", "podcast", "录音", "语音"), "mic", "rose"),
+    (("music", "song", "beat", "metronome", "音乐", "节拍"), "music", "pink"),
+    (("workout", "fitness", "gym", "exercise", "健身", "锻炼"), "dumbbell", "red"),
+    (("run", "walk", "step", "跑步", "步数"), "footprints", "green"),
+    (("health", "med", "pill", "weight", "sleep", "健康", "服药", "吃药", "睡眠"), "heart-pulse", "rose"),
+    (("recipe", "food", "cook", "meal", "diet", "食谱", "菜谱", "美食", "餐饮"), "utensils", "orange"),
+    (("travel", "trip", "flight", "itinerary", "旅行", "行程", "出行"), "plane", "sky"),
+    (("shop", "grocery", "cart", "buy", "购物", "采购", "买菜"), "shopping-cart", "teal"),
+    (("study", "flashcard", "vocab", "word", "quiz", "learn", "学习", "单词", "背词", "闪卡", "复习"), "brain", "indigo"),
+    (("weather", "forecast", "天气"), "cloud-sun", "sky"),
+    (("qr", "barcode", "scan", "扫码", "二维码"), "qr-code", "teal"),
+    (("game", "dice", "puzzle", "score", "游戏", "骰子", "计分"), "gamepad-2", "purple"),
+    (("translate", "dictionary", "language", "翻译", "词典"), "globe", "blue"),
+    (("ai", "assistant", "chat", "智能", "问答"), "sparkles", "violet"),
+    (("book", "read", "library", "读书", "阅读", "书单"), "library-big", "brown"),
+    (("pet", "cat", "dog", "宠物", "猫", "狗"), "paw-print", "coral"),
+    (("plant", "garden", "flower", "植物", "养花", "浇花"), "leaf", "green"),
+]
+
+GENERIC_UI_ICONS: Set[str] = {
+    "plus", "minus", "x", "check", "chevron-left", "chevron-right", "chevron-up", "chevron-down",
+    "arrow-left", "arrow-right", "trash-2", "pencil", "pen-line", "search", "settings", "more-horizontal",
+    "ellipsis", "rotate-ccw", "download", "upload", "share-2", "copy", "eye", "eye-off", "info",
+}
+
 CONTRACT = load_contract()
 SOURCE_EXTENSIONS: Set[str] = set(CONTRACT["textExtensions"]) | set(CONTRACT["binaryExtensions"])
 BINARY_EXTENSIONS: Set[str] = set(CONTRACT["binaryExtensions"])
@@ -148,6 +210,13 @@ VALID_CAPABILITIES: Set[str] = set(CONTRACT["capabilities"])
 FIELD_TYPES: Set[str] = set(CONTRACT["fieldTypes"])
 SYSTEM_FIELDS: Set[str] = set(CONTRACT["systemFields"])
 IDENTIFIER_RE = re.compile(CONTRACT["identifierPattern"])
+ICON_COLORS_BY_ID: Dict[str, str] = {
+    c["id"]: c["hex"]
+    for c in (CONTRACT.get("iconColors") or DEFAULT_ICON_COLORS)
+    if isinstance(c, dict) and isinstance(c.get("id"), str) and isinstance(c.get("hex"), str)
+}
+VALID_ICON_COLORS: Set[str] = set(ICON_COLORS_BY_ID.keys())
+VALID_ICON_SYMBOLS: Set[str] = set(CONTRACT.get("iconSymbols") or [])
 
 
 @dataclasses.dataclass
@@ -912,6 +981,42 @@ def validate_project(
             if rt_zoom is not None and not isinstance(rt_zoom, bool):
                 issues.append(Issue("manifest", f"{manifest_path}:runtime.allowsPageZoom", "allowsPageZoom must be a boolean if set."))
 
+            app_icon = app_obj.get("icon") if isinstance(app_obj, dict) else None
+            if app_icon is None:
+                issues.append(Issue(
+                    "appIcon",
+                    f"{manifest_path}:app.icon",
+                    "app.icon is omitted; set {\"symbol\": \"<official-icon>\", \"color\": \"<official-color>\"} "
+                    "to match mobile SparkBuild launcher icons (pack will auto-pick one if left unset).",
+                    severity="warning",
+                ))
+            elif not isinstance(app_icon, dict):
+                issues.append(Issue("appIcon", f"{manifest_path}:app.icon", "app.icon must be an object with 'symbol' and 'color'."))
+            else:
+                sym = app_icon.get("symbol")
+                col = app_icon.get("color")
+                if not isinstance(sym, str) or not sym.strip():
+                    issues.append(Issue("appIcon", f"{manifest_path}:app.icon.symbol", "app.icon.symbol must be a non-empty official catalog symbol name."))
+                else:
+                    if VALID_ICON_SYMBOLS and sym not in VALID_ICON_SYMBOLS:
+                        hint = suggest_from_set(sym, VALID_ICON_SYMBOLS)
+                        hint_txt = f" Similar catalog symbols: {', '.join(hint)}." if hint else ""
+                        issues.append(Issue(
+                            "appIcon",
+                            f"{manifest_path}:app.icon.symbol",
+                            f"'{sym}' is not in SparkBuild's 257 official launcher icon symbols.{hint_txt}",
+                        ))
+                    elif not VALID_ICON_SYMBOLS and lucide_catalogue and sym not in lucide_catalogue.icons:
+                        hint = lucide_catalogue.suggest(sym)
+                        hint_txt = f" Similar icons: {', '.join(hint)}." if hint else ""
+                        issues.append(Issue("appIcon", f"{manifest_path}:app.icon.symbol", f"Unknown icon symbol '{sym}'.{hint_txt}"))
+                if not isinstance(col, str) or col not in VALID_ICON_COLORS:
+                    issues.append(Issue(
+                        "appIcon",
+                        f"{manifest_path}:app.icon.color",
+                        f"app.icon.color must be one of the 18 official colors: {', '.join(sorted(VALID_ICON_COLORS))}.",
+                    ))
+
             if not isinstance(caps_obj, dict) or not isinstance(caps_obj.get("required"), list) or not isinstance(caps_obj.get("optional"), list):
                 issues.append(Issue("capabilities", f"{manifest_path}:capabilities", "capabilities must have 'required' and 'optional' string arrays."))
             else:
@@ -1119,10 +1224,196 @@ def infer_title_from_html(files: Sequence[ProjectFile]) -> str:
     return "Mini App"
 
 
+def suggest_from_set(missing: str, candidates: Set[str], limit: int = 5) -> List[str]:
+    needle = missing.lower()
+    exact_sub = [k for k in candidates if needle in k or k in needle]
+    if exact_sub:
+        return sorted(exact_sub)[:limit]
+    tokens = [t for t in re.split(r"[-_]+", needle) if t]
+    scored: List[Tuple[int, str]] = []
+    for name in candidates:
+        score = sum(1 for t in tokens if t in name)
+        if score > 0:
+            scored.append((-score, name))
+    scored.sort()
+    return [name for _, name in scored[:limit]]
+
+
+def is_valid_app_icon(icon: Any) -> bool:
+    if not isinstance(icon, dict):
+        return False
+    sym = icon.get("symbol")
+    col = icon.get("color")
+    if not isinstance(sym, str) or not sym.strip() or not isinstance(col, str) or col not in VALID_ICON_COLORS:
+        return False
+    if VALID_ICON_SYMBOLS and sym not in VALID_ICON_SYMBOLS:
+        return False
+    return True
+
+
+def infer_app_icon(
+    files: Sequence[ProjectFile],
+    app_name: str = "",
+    app_description: str = "",
+    capabilities: Optional[Sequence[str]] = None,
+) -> Dict[str, str]:
+    """Choose a fitting official SparkBuild launcher icon (symbol + color) when app.icon is unset."""
+    haystack = f"{app_name} {app_description}".lower()
+    for keywords, sym, col in ICON_KEYWORD_RULES:
+        if any(kw in haystack for kw in keywords):
+            if (not VALID_ICON_SYMBOLS or sym in VALID_ICON_SYMBOLS) and col in VALID_ICON_COLORS:
+                return {"symbol": sym, "color": col}
+
+    # Check non-generic Lucide icons already referenced in the project
+    palette_cycle = ["mint", "orange", "blue", "violet", "coral", "teal", "indigo", "green"]
+    refs = find_lucide_references(files)
+    for _, name in refs:
+        if name in GENERIC_UI_ICONS:
+            continue
+        if not VALID_ICON_SYMBOLS or name in VALID_ICON_SYMBOLS:
+            color = palette_cycle[sum(ord(ch) for ch in (app_name or name)) % len(palette_cycle)]
+            return {"symbol": name, "color": color}
+
+    # Capability hints
+    caps = set(capabilities or [])
+    if "camera" in caps:
+        return {"symbol": "camera", "color": "violet"}
+    if "microphone" in caps or "speech" in caps:
+        return {"symbol": "mic", "color": "rose"}
+    if "alarms" in caps or "notify" in caps:
+        return {"symbol": "bell", "color": "orange"}
+    if "calendar" in caps:
+        return {"symbol": "calendar", "color": "blue"}
+    if "ai" in caps:
+        return {"symbol": "sparkles", "color": "violet"}
+
+    return dict(DEFAULT_APP_ICON)
+
+
+def compute_ios_source_revision(files: Sequence[ProjectFile]) -> str:
+    """
+    Compute the byte-exact SHA-256 matching SparkBuild iOS's ProjectHash.revision(_ files: [SourceFile]):
+      JSONEncoder(outputFormatting: [.sortedKeys]).encode(files.sorted { $0.path < $1.path })
+    Note: Swift JSONEncoder escapes '/' as '\\/' by default and omits nil optional fields.
+    """
+    payload: List[Dict[str, Any]] = []
+    for f in sorted(files, key=lambda item: item.path):
+        if f.is_binary:
+            payload.append({
+                "binaryData": base64.b64encode(f.data).decode("ascii"),
+                "content": "",
+                "path": f.path,
+            })
+        else:
+            payload.append({
+                "content": f.text if f.text is not None else f.data.decode("utf-8"),
+                "path": f.path,
+            })
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")).replace("/", "\\/")
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def build_project_info_file(files: Sequence[ProjectFile], manifest: Dict[str, Any]) -> Optional[ProjectFile]:
+    """
+    Build a host-compatible pocket.info.json for ZIP archives (never written to authored source dirs).
+    Works seamlessly on both already-shipped iOS (ProjectInformation) and Android (ProjectInformation) builds.
+    """
+    app_obj = manifest.get("app") if isinstance(manifest, dict) else None
+    if not isinstance(app_obj, dict):
+        return None
+    name = str(app_obj.get("name") or "").strip()
+    description = str(app_obj.get("description") or "").strip()
+    if not name:
+        return None
+
+    icon_obj = app_obj.get("icon")
+    icon_payload: Optional[Dict[str, str]] = None
+    if is_valid_app_icon(icon_obj):
+        sym = str(icon_obj["symbol"])
+        col = str(icon_obj["color"])
+        # Include both iOS ('color') and Android ('gradientId') keys; both decoders ignore unknown keys.
+        icon_payload = {"symbol": sym, "color": col, "gradientId": col}
+
+    info: Dict[str, Any] = {
+        "format": "pocket.info",
+        "formatVersion": 1,
+        "sourceRevision": compute_ios_source_revision(files),
+        "app": {"name": name, "description": description},
+        "introduction": {"overview": description, "features": []},
+        "constraints": [],
+        # Android ProjectInformation compatibility fields
+        "name": name,
+        "summary": description,
+    }
+    if icon_payload is not None:
+        info["icon"] = icon_payload
+
+    text = json.dumps(info, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    return ProjectFile.from_text(CONTRACT["infoPath"], text)
+
+
+def render_launcher_icon_svg(
+    symbol: str,
+    color: str,
+    catalogue: Optional[LucideCatalogue],
+    size: int = 120,
+) -> str:
+    """Render an exact 1:1 SVG preview of SparkBuild's MiniAppSymbolArtwork (3-stop lifted gradient + white Lucide icon)."""
+    hex_str = ICON_COLORS_BY_ID.get(color, "#08AA7F").lstrip("#")
+    r = int(hex_str[0:2], 16)
+    g = int(hex_str[2:4], 16)
+    b = int(hex_str[4:6], 16)
+
+    def lightened(amount: float) -> str:
+        lr = round(r + (255 - r) * amount)
+        lg = round(g + (255 - g) * amount)
+        lb = round(b + (255 - b) * amount)
+        return f"#{lr:02X}{lg:02X}{lb:02X}"
+
+    c0, c1, c2 = lightened(0.52), lightened(0.28), lightened(0.12)
+    radius = round(size * 0.23, 2)
+
+    glyph_inner = ""
+    if catalogue is not None:
+        raw_svg = catalogue.icons.get(symbol) or catalogue.icons.get("house") or ""
+        m = re.search(r"<svg\b[^>]*>([\s\S]*?)</svg>", raw_svg, re.IGNORECASE)
+        if m:
+            glyph_inner = m.group(1)
+
+    glyph_box = round(size * 0.48, 2)
+    glyph_offset = round((size - glyph_box) / 2, 2)
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
+        "<defs>"
+        '<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'
+        f'<stop offset="0%" stop-color="{c0}"/>'
+        f'<stop offset="52%" stop-color="{c1}"/>'
+        f'<stop offset="100%" stop-color="{c2}"/>'
+        "</linearGradient>"
+        '<radialGradient id="hl" cx="0.18" cy="0.08" r="0.9">'
+        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>'
+        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>'
+        "</radialGradient>"
+        "</defs>"
+        f'<rect width="{size}" height="{size}" rx="{radius}" fill="url(#bg)"/>'
+        f'<rect width="{size}" height="{size}" rx="{radius}" fill="url(#hl)"/>'
+        f'<rect x="0.75" y="0.75" width="{size - 1.5}" height="{size - 1.5}" rx="{max(0.0, radius - 0.75)}" '
+        'fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="1.5"/>'
+        f'<svg x="{glyph_offset}" y="{glyph_offset}" width="{glyph_box}" height="{glyph_box}" '
+        'viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        f"{glyph_inner}"
+        "</svg>"
+        "</svg>"
+    )
+
+
 def prepare_manifest(
     files: List[ProjectFile],
     app_name: Optional[str] = None,
     app_description: Optional[str] = None,
+    icon_symbol: Optional[str] = None,
+    icon_color: Optional[str] = None,
     auto_manifest: bool = True,
 ) -> List[ProjectFile]:
     by_path = {f.path: f for f in files}
@@ -1142,12 +1433,20 @@ def prepare_manifest(
     if manifest_path not in by_path:
         if not auto_manifest:
             return files
+        resolved_name = (app_name or infer_title_from_html(files)).strip() or "Mini App"
+        resolved_desc = (app_description or "").strip()
+        inferred = infer_app_icon(files, resolved_name, resolved_desc, detected_caps)
+        resolved_icon = {
+            "symbol": icon_symbol.strip() if icon_symbol else inferred["symbol"],
+            "color": icon_color.strip() if icon_color else inferred["color"],
+        }
         manifest: Dict[str, Any] = {
             "format": CONTRACT["format"],
             "formatVersion": CONTRACT["formatVersion"],
             "app": {
-                "name": (app_name or infer_title_from_html(files)).strip() or "Mini App",
-                "description": (app_description or "").strip(),
+                "name": resolved_name,
+                "description": resolved_desc,
+                "icon": resolved_icon,
             },
             "runtime": {
                 "entry": CONTRACT["entry"],
@@ -1169,11 +1468,37 @@ def prepare_manifest(
             return files
         if isinstance(manifest, dict):
             changed = False
+            app_obj = manifest.setdefault("app", {})
+            if not isinstance(app_obj, dict):
+                app_obj = {}
+                manifest["app"] = app_obj
+                changed = True
             if app_name:
-                manifest.setdefault("app", {})["name"] = app_name.strip()
+                app_obj["name"] = app_name.strip()
                 changed = True
             if app_description is not None:
-                manifest.setdefault("app", {})["description"] = app_description.strip()
+                app_obj["description"] = app_description.strip()
+                changed = True
+            if icon_symbol or icon_color:
+                existing_icon = app_obj.get("icon") if isinstance(app_obj.get("icon"), dict) else {}
+                inferred = infer_app_icon(
+                    files,
+                    str(app_obj.get("name") or ""),
+                    str(app_obj.get("description") or ""),
+                    detected_caps,
+                )
+                app_obj["icon"] = {
+                    "symbol": icon_symbol.strip() if icon_symbol else str(existing_icon.get("symbol") or inferred["symbol"]),
+                    "color": icon_color.strip() if icon_color else str(existing_icon.get("color") or inferred["color"]),
+                }
+                changed = True
+            elif "icon" not in app_obj or app_obj.get("icon") is None:
+                app_obj["icon"] = infer_app_icon(
+                    files,
+                    str(app_obj.get("name") or ""),
+                    str(app_obj.get("description") or ""),
+                    detected_caps,
+                )
                 changed = True
             caps = manifest.get("capabilities")
             if isinstance(caps, dict) and isinstance(caps.get("required"), list) and isinstance(caps.get("optional"), list):
@@ -1267,7 +1592,14 @@ def write_strict_zip(files: Sequence[ProjectFile], output_path: Path) -> None:
 # Built-in Starter Templates (for standalone `init` even without templates dir)
 # ---------------------------------------------------------------------------
 
-def scaffold_project(target_dir: Path, name: str, description: str, template: str) -> None:
+def scaffold_project(
+    target_dir: Path,
+    name: str,
+    description: str,
+    template: str,
+    icon_symbol: Optional[str] = None,
+    icon_color: Optional[str] = None,
+) -> None:
     if target_dir.exists() and any(target_dir.iterdir()):
         raise FileExistsError(f"Target directory is not empty: {target_dir}")
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -1327,12 +1659,20 @@ def scaffold_project(target_dir: Path, name: str, description: str, template: st
             )
 
     manifest_file = target_dir / "pocket.json"
+    inferred_icon = infer_app_icon([], name, description, [])
+    if inferred_icon == DEFAULT_APP_ICON:
+        inferred_icon = {"symbol": "list-checks", "color": "mint"} if template == "data" else dict(DEFAULT_APP_ICON)
+    resolved_icon = {
+        "symbol": icon_symbol.strip() if icon_symbol else inferred_icon["symbol"],
+        "color": icon_color.strip() if icon_color else inferred_icon["color"],
+    }
     manifest: Dict[str, Any] = {
         "format": CONTRACT["format"],
         "formatVersion": CONTRACT["formatVersion"],
         "app": {
             "name": name.strip() or "Mini App",
             "description": description.strip(),
+            "icon": resolved_icon,
         },
         "runtime": {
             "entry": CONTRACT["entry"],
@@ -1352,7 +1692,14 @@ def scaffold_project(target_dir: Path, name: str, description: str, template: st
 
 def cmd_init(args: argparse.Namespace) -> int:
     try:
-        scaffold_project(Path(args.dir), args.name, args.description or "", args.template)
+        scaffold_project(
+            Path(args.dir),
+            args.name,
+            args.description or "",
+            args.template,
+            icon_symbol=args.icon_symbol,
+            icon_color=args.icon_color,
+        )
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
@@ -1411,6 +1758,8 @@ def cmd_pack(args: argparse.Namespace) -> int:
         files,
         app_name=args.name,
         app_description=args.description,
+        icon_symbol=args.icon_symbol,
+        icon_color=args.icon_color,
         auto_manifest=not args.no_auto_manifest,
     )
     files, added_icons, lucide_issues = materialize_lucide(
@@ -1459,29 +1808,45 @@ def cmd_pack(args: argparse.Namespace) -> int:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(f.data)
 
-    # Determine output zip path
+    # Determine output zip path & parse final manifest
+    manifest_dict: Dict[str, Any] = {}
+    manifest_entry = next((f for f in files if f.path == CONTRACT["manifestPath"]), None)
+    if manifest_entry and manifest_entry.text:
+        try:
+            parsed_m = json.loads(manifest_entry.text)
+            if isinstance(parsed_m, dict):
+                manifest_dict = parsed_m
+        except Exception:
+            pass
+
     if args.output:
         out_path = Path(args.output)
     else:
         title = infer_title_from_html(files)
-        manifest_entry = next((f for f in files if f.path == CONTRACT["manifestPath"]), None)
-        if manifest_entry and manifest_entry.text:
-            try:
-                title = json.loads(manifest_entry.text)["app"]["name"]
-            except Exception:
-                pass
+        app_title = (manifest_dict.get("app") or {}).get("name") if isinstance(manifest_dict.get("app"), dict) else None
+        if isinstance(app_title, str) and app_title.strip():
+            title = app_title
         out_path = root.resolve().parent / safe_zip_filename(title)
 
-    write_strict_zip(files, out_path)
+    # Embed host-compatible pocket.info.json inside the ZIP so both iOS and Android
+    # render the exact launcher icon (and Android preserves title/summary) immediately on import.
+    archive_files = list(files)
+    info_file = build_project_info_file(files, manifest_dict)
+    if info_file is not None:
+        archive_files.append(info_file)
+
+    write_strict_zip(archive_files, out_path)
 
     manifest_caps: List[str] = []
-    manifest_entry = next((f for f in files if f.path == CONTRACT["manifestPath"]), None)
-    if manifest_entry and manifest_entry.text:
-        try:
-            m = json.loads(manifest_entry.text)
-            manifest_caps = sorted(set(m.get("capabilities", {}).get("required", []) + m.get("capabilities", {}).get("optional", [])))
-        except Exception:
-            pass
+    app_icon: Optional[Dict[str, str]] = None
+    if manifest_dict:
+        manifest_caps = sorted(set(
+            (manifest_dict.get("capabilities") or {}).get("required", [])
+            + (manifest_dict.get("capabilities") or {}).get("optional", [])
+        ))
+        raw_icon = (manifest_dict.get("app") or {}).get("icon") if isinstance(manifest_dict.get("app"), dict) else None
+        if is_valid_app_icon(raw_icon):
+            app_icon = {"symbol": raw_icon["symbol"], "color": raw_icon["color"]}
 
     if args.json:
         print(json.dumps({
@@ -1491,6 +1856,7 @@ def cmd_pack(args: argparse.Namespace) -> int:
             "fileCount": len(files),
             "materializedLucideIcons": added_icons,
             "capabilities": manifest_caps,
+            "icon": app_icon,
             "jsSyntaxChecker": js_engine or "unavailable",
             "warnings": [i.to_dict() for i in warnings],
         }, ensure_ascii=False, indent=2))
@@ -1498,6 +1864,8 @@ def cmd_pack(args: argparse.Namespace) -> int:
         for item in warnings:
             print(item.format_line())
         print(f"PACK OK: {out_path.resolve()} ({out_path.stat().st_size:,} bytes, {len(files)} files)")
+        if app_icon:
+            print(f"  Launcher icon: {app_icon['symbol']} ({app_icon['color']})")
         if added_icons:
             print(f"  Materialized {len(added_icons)} official Lucide SVG(s): {', '.join(added_icons)}")
         if manifest_caps:
@@ -1521,6 +1889,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("dir", help="Target directory for the new project.")
     p_init.add_argument("--name", required=True, help="Mini-app display name.")
     p_init.add_argument("--description", default="", help="Concise mini-app description.")
+    p_init.add_argument("--icon-symbol", help="Official SparkBuild launcher icon symbol (e.g. book-open, flame).")
+    p_init.add_argument("--icon-color", help="Official SparkBuild launcher icon color (e.g. mint, orange, blue).")
     p_init.add_argument("--template", choices=["minimal", "data"], default="minimal", help="Starter template.")
     p_init.set_defaults(func=cmd_init)
 
@@ -1536,6 +1906,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_pack.add_argument("-o", "--output", help="Output .zip path (defaults to <AppName>.zip beside project dir).")
     p_pack.add_argument("--name", help="Override app.name in pocket.json.")
     p_pack.add_argument("--description", help="Override app.description in pocket.json.")
+    p_pack.add_argument("--icon-symbol", help="Override app.icon.symbol in pocket.json.")
+    p_pack.add_argument("--icon-color", help="Override app.icon.color in pocket.json.")
     p_pack.add_argument("--lucide-json", help="Path to PocketLucideIcons-v0.525.0.json.")
     p_pack.add_argument("--no-auto-manifest", action="store_true", help="Do not auto-create or update pocket.json.")
     p_pack.add_argument("--no-auto-lucide", action="store_true", help="Do not auto-materialize assets/lucide/*.svg.")

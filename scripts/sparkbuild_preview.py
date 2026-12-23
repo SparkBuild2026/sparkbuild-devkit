@@ -758,6 +758,14 @@ class PreviewState:
                 if lan_base else None
             )
             qr_target = lan_app_url or (f"http://127.0.0.1:{self.port}/app/" if self.port else "")
+            app_obj = self.manifest.get("app") if isinstance(self.manifest, dict) else {}
+            raw_icon = app_obj.get("icon") if isinstance(app_obj, dict) else None
+            icon_dict = (
+                {"symbol": raw_icon["symbol"], "color": raw_icon["color"]}
+                if sp.is_valid_app_icon(raw_icon)
+                else dict(sp.DEFAULT_APP_ICON)
+            )
+            icon_svg = sp.render_launcher_icon_svg(icon_dict["symbol"], icon_dict["color"], self.catalogue, size=120)
             return {
                 "appName": self.app_name,
                 "projectId": self.project_id,
@@ -766,6 +774,8 @@ class PreviewState:
                 "files": [f.path for f in self.prepared_files],
                 "capabilities": self.capabilities,
                 "manifest": self.manifest,
+                "icon": icon_dict,
+                "iconSvg": icon_svg,
                 "hasSchema": self.schema is not None,
                 "jsSyntaxChecker": self.js_engine or "unavailable",
                 "validation": {
@@ -846,8 +856,12 @@ class PreviewState:
         with self._lock:
             if self.errors:
                 return None, sp.safe_zip_filename(self.app_name), [i.to_dict() for i in self.errors]
+            archive_files = list(self.prepared_files)
+            info_file = sp.build_project_info_file(self.prepared_files, self.manifest)
+            if info_file is not None:
+                archive_files.append(info_file)
             return (
-                sp.build_strict_zip_bytes(self.prepared_files),
+                sp.build_strict_zip_bytes(archive_files),
                 sp.safe_zip_filename(self.app_name),
                 [],
             )
@@ -1005,6 +1019,11 @@ class PreviewRequestHandler(http.server.BaseHTTPRequestHandler):
 
         if path == "/__sparkbuild__/meta":
             self._send_json(200, self.state.meta_payload())
+            return
+
+        if path == "/__sparkbuild__/icon.svg":
+            svg = self.state.meta_payload().get("iconSvg") or ""
+            self._send_bytes(200, svg.encode("utf-8"), "image/svg+xml; charset=utf-8")
             return
 
         if path == "/__sparkbuild__/logs":

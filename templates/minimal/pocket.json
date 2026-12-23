@@ -3,7 +3,11 @@
   "formatVersion": 2,
   "app": {
     "name": "Quick Counter",
-    "description": "Minimal SparkBuild starter template with safe areas and haptics."
+    "description": "Minimal SparkBuild starter template with safe areas and haptics.",
+    "icon": {
+      "symbol": "zap",
+      "color": "mint"
+    }
   },
   "runtime": {
     "entry": "index.html",

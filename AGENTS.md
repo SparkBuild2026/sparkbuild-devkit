@@ -108,7 +108,8 @@ Once configuration is complete, give the user a short, friendly guide in their l
 - **Forbidden / deprecated APIs**: NEVER call `Pocket.health`, `Pocket.motion`, `Pocket.location`, `devicemotion`, `deviceorientation`, `Pocket.calendar.list`, `Pocket.calendar.update`, `Pocket.calendar.remove`, `getUserMedia`, `MediaRecorder`, `navigator.geolocation`, or browser `Notification`.
 - Trigger capture/permission APIs (camera, mic, photos, files, contacts, auth, share) **only inside direct user click/tap handlers**, never on page load.
 
-### Icons
-- Use complete literal paths `assets/lucide/<name>.svg` (via `<img>` or CSS `mask` + `background: currentColor`).
+### Icons (Launcher Icon & In-Page Lucide Icons)
+- **Launcher Icon (`pocket.json` → `app.icon`)**: Just like mobile SparkBuild automatically picks a gradient + white Lucide icon for every new mini-app, always choose a fitting `symbol` (from the 257 official catalog symbols in `references/skills/icons.md`) and `color` (one of the 18 official colors: `red`, `coral`, `orange`, `yellow`, `lime`, `green`, `mint`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `pink`, `rose`, `brown`, `gray`) and write `"icon": { "symbol": "...", "color": "..." }` under `app` in `pocket.json`. `sparkbuild_pack.py pack` validates it (or auto-infers one if omitted) and embeds compatible `pocket.info.json` metadata inside the `.zip` for both iOS and Android.
+- **In-Page Lucide Icons**: Use complete literal paths `assets/lucide/<name>.svg` (via `<img>` or CSS `mask` + `background: currentColor`).
 - **NEVER** concatenate or interpolate `assets/lucide/` paths (`'assets/lucide/' + name + '.svg'`), and NEVER use Lucide CDN, `data-lucide="..."`, or `lucide.createIcons()`.
 - Do not hand-write SVG files under `assets/lucide/` — `sparkbuild_pack.py pack` materializes the exact official ISC-licensed SVGs automatically. (Inline `<svg>` or custom SVGs outside `assets/lucide/` are always fine.)

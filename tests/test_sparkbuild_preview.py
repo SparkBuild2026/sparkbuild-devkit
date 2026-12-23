@@ -120,16 +120,22 @@ class SparkBuildPreviewTests(unittest.TestCase):
                     self.assertIn("window.__sparkbuildRuntime", boot_js)
                     self.assertIn("__sparkbuildPreviewBridgeInstalled", boot_js)
 
-                # 5. Meta endpoint reports clean validation & schema
+                # 5. Meta endpoint reports clean validation, schema, and launcher icon
                 with urllib.request.urlopen(f"{base}/__sparkbuild__/meta") as resp:
                     meta = json.loads(resp.read().decode("utf-8"))
                     self.assertTrue(meta["validation"]["ok"])
                     self.assertTrue(meta["hasSchema"])
                     self.assertEqual(meta["appName"], "Habit Tracker")
+                    self.assertIn("symbol", meta["icon"])
+                    self.assertIn("<linearGradient", meta["iconSvg"])
                     self.assertIn("<svg ", meta["qrSvg"])
                     rev0 = meta["revision"]
 
-                # 6. Strict in-memory bundle.zip
+                with urllib.request.urlopen(f"{base}/__sparkbuild__/icon.svg") as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertIn("<linearGradient", resp.read().decode("utf-8"))
+
+                # 6. Strict in-memory bundle.zip (includes dual-compatible pocket.info.json)
                 with urllib.request.urlopen(f"{base}/__sparkbuild__/bundle.zip") as resp:
                     self.assertEqual(resp.status, 200)
                     zip_data = resp.read()
@@ -139,8 +145,13 @@ class SparkBuildPreviewTests(unittest.TestCase):
                     names = zf.namelist()
                     self.assertIn("index.html", names)
                     self.assertIn("pocket.json", names)
+                    self.assertIn("pocket.info.json", names)
                     self.assertIn("data/schema.json", names)
                     self.assertIn("assets/lucide/plus.svg", names)
+                    info = json.loads(zf.read("pocket.info.json").decode("utf-8"))
+                    self.assertEqual(info["icon"]["symbol"], meta["icon"]["symbol"])
+                    self.assertEqual(info["icon"]["color"], meta["icon"]["color"])
+                    self.assertEqual(info["icon"]["gradientId"], meta["icon"]["color"])
 
                 # 7. SSE live reload: CSS hot-swap vs invalid HTML full reload
                 sse_events: list[tuple[str, dict]] = []

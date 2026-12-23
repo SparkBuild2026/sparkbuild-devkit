@@ -113,8 +113,9 @@ Once configuration is complete, give the user a short, friendly guide in their l
 - **Forbidden / deprecated APIs**: NEVER call `Pocket.health`, `Pocket.motion`, `Pocket.location`, `devicemotion`, `deviceorientation`, `Pocket.calendar.list`, `Pocket.calendar.update`, `Pocket.calendar.remove`, `getUserMedia`, `MediaRecorder`, `navigator.geolocation`, or browser `Notification`.
 - Trigger capture/permission APIs (camera, mic, photos, files, contacts, auth, share) **only inside direct user click/tap handlers**, never on page load.
 
-### Icons
-- Use complete literal paths `assets/lucide/<name>.svg` (via `<img>` or CSS `mask` + `background: currentColor`).
+### Icons (Launcher Icon & In-Page Lucide Icons)
+- **Launcher Icon (`pocket.json` → `app.icon`)**: Just like mobile SparkBuild automatically picks a gradient + white Lucide icon for every new mini-app, always choose a fitting `symbol` (from the 257 official catalog symbols in `references/skills/icons.md`) and `color` (one of the 18 official colors: `red`, `coral`, `orange`, `yellow`, `lime`, `green`, `mint`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `pink`, `rose`, `brown`, `gray`) and write `"icon": { "symbol": "...", "color": "..." }` under `app` in `pocket.json`. `sparkbuild_pack.py pack` validates it (or auto-infers one if omitted) and embeds compatible `pocket.info.json` metadata inside the `.zip` for both iOS and Android.
+- **In-Page Lucide Icons**: Use complete literal paths `assets/lucide/<name>.svg` (via `<img>` or CSS `mask` + `background: currentColor`).
 - **NEVER** concatenate or interpolate `assets/lucide/` paths (`'assets/lucide/' + name + '.svg'`), and NEVER use Lucide CDN, `data-lucide="..."`, or `lucide.createIcons()`.
 - Do not hand-write SVG files under `assets/lucide/` — `sparkbuild_pack.py pack` materializes the exact official ISC-licensed SVGs automatically. (Inline `<svg>` or custom SVGs outside `assets/lucide/` are always fine.)
 
@@ -172,7 +173,11 @@ Required at the project root:
   "formatVersion": 2,
   "app": {
     "name": "My Mini App",
-    "description": "Concise summary of what this mini app does"
+    "description": "Concise summary of what this mini app does",
+    "icon": {
+      "symbol": "book-open",
+      "color": "orange"
+    }
   },
   "runtime": {
     "entry": "index.html",
@@ -195,6 +200,7 @@ Required at the project root:
 - `formatVersion`: MUST be `2`.
 - `app.name`: MUST be a non-empty string. (For Chinese names, 2–5 characters look cleanest on the home grid.)
 - `app.description`: string summarizing the app's purpose.
+- `app.icon`: recommended object `{ "symbol": "<official-catalog-symbol>", "color": "<official-color-id>" }` matching SparkBuild's 257 official Lucide launcher symbols and 18 official gradient colors (`references/skills/icons.md`). `sparkbuild_pack.py pack` validates `app.icon` (auto-selecting a theme-matched fallback if omitted) and embeds dual-compatible `pocket.info.json` inside the `.zip` so both iOS and Android show the identical gradient + white Lucide launcher icon on import.
 - `runtime.entry`: MUST be `"index.html"`.
 - `runtime.sdkVersion`: MUST be `2`.
 - `runtime.allowsPageZoom`: optional boolean (default `false`; omit or set `false` unless zooming is intentionally needed).
@@ -444,7 +450,7 @@ The host discloses the receiving service address and data categories before firs
 - **Summary**: Choose the project's library icon (Lucide icon and color) through set_goal.icon or project.icon. Use when creating a project or when the user asks to change its icon.
 - **Manifest capability**: `none` | **Requires**: `none`
 
-> **Note for external agents**: After importing a ZIP, users can pick or customize the app's launcher icon inside SparkBuild. Inside your mini-app's HTML/CSS UI, use local `assets/lucide/<name>.svg` paths instead.
+> **External agent usage**: Always pick a theme-appropriate `symbol` and `color` from the official catalog below and write it into `pocket.json` under `app.icon` (e.g. `"icon": { "symbol": "book-open", "color": "orange" }`). `sparkbuild_pack.py pack` validates `app.icon` and embeds compatible launcher-icon metadata (`pocket.info.json`) into the `.zip` so imported mini-apps render the exact same gradient + Lucide icon on iOS and Android as mini-apps created on mobile. (Inside your mini-app's HTML/CSS UI, use local `assets/lucide/<name>.svg` paths instead.)
 
 
 

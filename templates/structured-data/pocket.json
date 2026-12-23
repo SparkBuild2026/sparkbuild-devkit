@@ -3,7 +3,11 @@
   "formatVersion": 2,
   "app": {
     "name": "Quick Notes",
-    "description": "Structured-data SparkBuild starter template using Pocket.data."
+    "description": "Structured-data SparkBuild starter template using Pocket.data.",
+    "icon": {
+      "symbol": "square-pen",
+      "color": "yellow"
+    }
   },
   "runtime": {
     "entry": "index.html",

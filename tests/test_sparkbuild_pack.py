@@ -103,10 +103,68 @@ class SparkBuildDevKitTests(unittest.TestCase):
                     names = zf.namelist()
                     self.assertIn("index.html", names)
                     self.assertIn("pocket.json", names)
+                    self.assertIn("pocket.info.json", names)
                     self.assertIn("assets/lucide/plus.svg", names)
+                    info = json.loads(zf.read("pocket.info.json").decode("utf-8"))
+                    self.assertEqual(info["format"], "pocket.info")
+                    self.assertEqual(info["formatVersion"], 1)
+                    self.assertEqual(info["name"], f"Test {template}")
+                    self.assertIn("symbol", info["icon"])
+                    self.assertEqual(info["icon"]["color"], info["icon"]["gradientId"])
                     plus_svg = zf.read("assets/lucide/plus.svg").decode("utf-8")
                     self.assertIn("Lucide v0.525.0", plus_svg)
                     self.assertIn("Permission to use, copy, modify", plus_svg)
+
+    def test_launcher_icon_catalog_validation_and_dual_platform_info(self) -> None:
+        # All built-in keyword rules must reference valid official 257x18 catalog entries
+        for _, sym, col in sp.ICON_KEYWORD_RULES:
+            self.assertIn(sym, sp.VALID_ICON_SYMBOLS, f"Rule symbol '{sym}' not in official catalog")
+            self.assertIn(col, sp.VALID_ICON_COLORS, f"Rule color '{col}' not in official catalog")
+
+        base_html = (
+            "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>拾光日记</title></head><body><p>Diary</p></body></html>"
+        )
+
+        # Invalid icon symbol / color must be rejected
+        bad_icon_manifest = json.dumps({
+            "format": "pocket.app",
+            "formatVersion": 2,
+            "app": {"name": "Diary", "description": "Daily journal", "icon": {"symbol": "nonexistent-icon", "color": "neon"}},
+            "runtime": {"entry": "index.html", "sdkVersion": 2},
+            "capabilities": {"required": [], "optional": []},
+        })
+        issues, _ = sp.validate_project([
+            sp.ProjectFile.from_text("index.html", base_html),
+            sp.ProjectFile.from_text("pocket.json", bad_icon_manifest),
+        ], lucide_catalogue=sp.find_lucide_catalogue())
+        icon_errors = [i for i in issues if i.severity == "error" and i.rule == "appIcon"]
+        self.assertEqual(len(icon_errors), 2)
+
+        # Packing without app.icon auto-infers theme-matched icon & writes dual-compatible pocket.info.json
+        with tempfile.TemporaryDirectory() as tmp:
+            project_dir = Path(tmp) / "diary"
+            project_dir.mkdir()
+            (project_dir / "index.html").write_text(base_html, encoding="utf-8")
+            zip_path = Path(tmp) / "diary.zip"
+            res = self.run_cli("pack", str(project_dir), "-o", str(zip_path), "--json")
+            self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+            out = json.loads(res.stdout)
+            self.assertEqual(out["icon"], {"symbol": "book-open", "color": "orange"})
+            # pocket.info.json must NOT leak into source dir even with --in-place
+            self.assertFalse((project_dir / "pocket.info.json").exists())
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                info = json.loads(zf.read("pocket.info.json").decode("utf-8"))
+                self.assertEqual(info["icon"], {"symbol": "book-open", "color": "orange", "gradientId": "orange"})
+                self.assertEqual(info["app"]["name"], "拾光日记")
+                self.assertEqual(info["name"], "拾光日记")
+                self.assertEqual(len(info["sourceRevision"]), 64)
+
+        # SVG preview renderer outputs valid SparkBuild gradient + white glyph SVG
+        svg = sp.render_launcher_icon_svg("book-open", "orange", sp.find_lucide_catalogue())
+        self.assertIn("<linearGradient", svg)
+        self.assertIn('stroke="#FFFFFF"', svg)
 
     def test_auto_manifest_and_capability_detection(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

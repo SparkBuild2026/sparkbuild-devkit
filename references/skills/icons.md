@@ -1,4 +1,4 @@
-> **Note for external agents**: After importing a ZIP, users can pick or customize the app's launcher icon inside SparkBuild. Inside your mini-app's HTML/CSS UI, use local `assets/lucide/<name>.svg` paths instead.
+> **External agent usage**: Always pick a theme-appropriate `symbol` and `color` from the official catalog below and write it into `pocket.json` under `app.icon` (e.g. `"icon": { "symbol": "book-open", "color": "orange" }`). `sparkbuild_pack.py pack` validates `app.icon` and embeds compatible launcher-icon metadata (`pocket.info.json`) into the `.zip` so imported mini-apps render the exact same gradient + Lucide icon on iOS and Android as mini-apps created on mobile. (Inside your mini-app's HTML/CSS UI, use local `assets/lucide/<name>.svg` paths instead.)
 
 # icons
 
