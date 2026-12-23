@@ -148,6 +148,13 @@
     }
     .dot.offline { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
 
+    .topbar-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .device-bar {
       display: flex;
       align-items: center;
@@ -156,6 +163,20 @@
       border-radius: 10px;
       padding: 3px;
       gap: 2px;
+    }
+
+    .device-bar-label {
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      opacity: 0.8;
+      padding: 0 8px 0 7px;
+      margin-right: 2px;
+      border-right: 1px solid var(--border);
+      user-select: none;
+      white-space: nowrap;
     }
 
     .seg-btn {
@@ -169,12 +190,74 @@
       border-radius: 7px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background .15s, color .15s;
+      transition: background .15s, color .15s, box-shadow .15s;
     }
     .seg-btn:hover { color: var(--text); }
     .seg-btn.active {
-      background: var(--accent-soft);
-      color: var(--accent);
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    }
+    html[data-theme="light"] .seg-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-real-device {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(8, 170, 127, 0.42);
+      background: rgba(8, 170, 127, 0.12);
+      color: #26d3a3;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, transform .12s, box-shadow .15s;
+    }
+    html[data-theme="light"] .btn-real-device {
+      color: #067a5c;
+      border-color: rgba(8, 170, 127, 0.45);
+      background: rgba(8, 170, 127, 0.10);
+    }
+    .btn-real-device:hover {
+      background: rgba(8, 170, 127, 0.20);
+      border-color: rgba(8, 170, 127, 0.68);
+    }
+    .btn-real-device.open {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(8, 170, 127, 0.30);
+    }
+    .btn-real-device svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .btn-real-device .lan-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+    .btn-real-device.lan-ready .lan-dot {
+      background: #34d399;
+      opacity: 1;
+      box-shadow: 0 0 0 2.5px rgba(52, 211, 153, 0.22);
+    }
+    .btn-real-device.open .lan-dot {
+      background: #ffffff;
+      opacity: 0.95;
+      box-shadow: none;
     }
 
     .actions {
@@ -364,13 +447,6 @@
       width: 100% !important;
       height: 100% !important;
       border-radius: 12px;
-    }
-
-    .device-bar-sep {
-      width: 1px;
-      height: 18px;
-      background: var(--border-strong);
-      margin: 0 3px;
     }
 
     .app-iframe {
@@ -861,9 +937,13 @@
     }
     .toast-copy.show { opacity: 1; transform: translateY(0); }
 
+    @media (max-width: 1080px) {
+      .device-bar-label { display: none; }
+    }
     @media (max-width: 980px) {
       .inspector { width: 310px; }
       .device-bar .seg-btn { padding: 5px 7px; font-size: 11px; }
+      .btn-real-device { padding: 0 9px; font-size: 11px; }
     }
   </style>
 </head>
@@ -881,13 +961,25 @@
         </div>
       </div>
 
-      <div class="device-bar" id="deviceBar" role="tablist" aria-label="Device viewport">
-        <button class="seg-btn active" data-device="iphone">iPhone</button>
-        <button class="seg-btn" data-device="android">Android</button>
-        <button class="seg-btn" data-device="ipad">iPad</button>
-        <button class="seg-btn" data-device="desktop">Desktop</button>
-        <span class="device-bar-sep" aria-hidden="true"></span>
-        <button class="seg-btn" id="btnLan" type="button" title="Scan QR in SparkBuild to install on real phone">Phone</button>
+      <div class="topbar-center">
+        <div class="device-bar" id="deviceBar" role="tablist" aria-label="Simulator viewport">
+          <span class="device-bar-label" aria-hidden="true">Simulator</span>
+          <button class="seg-btn active" data-device="iphone">iPhone</button>
+          <button class="seg-btn" data-device="android">Android</button>
+          <button class="seg-btn" data-device="ipad">iPad</button>
+          <button class="seg-btn" data-device="desktop">Desktop</button>
+        </div>
+
+        <button class="btn-real-device" id="btnLan" type="button" title="Scan QR in SparkBuild to install on a real phone">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="4.5" height="4.5" rx="0.8"/>
+            <rect x="9.5" y="2" width="4.5" height="4.5" rx="0.8"/>
+            <rect x="2" y="9.5" width="4.5" height="4.5" rx="0.8"/>
+            <path d="M9.5 9.5h1.8v1.8H9.5zM13.2 9.5H14M13.2 12v2M9.5 13.5h2"/>
+          </svg>
+          <span>Real Device</span>
+          <span class="lan-dot" aria-hidden="true"></span>
+        </button>
       </div>
 
       <div class="actions">
@@ -1595,7 +1687,9 @@
         var mobileUrl = meta.lanAppUrl || (location.origin + '/app/');
         $('lanNativeUrl').value = installLink;
         $('lanBrowserUrl').value = mobileUrl;
-        if (meta.lanEnabled && meta.lanInstallLink) {
+        var lanReady = !!(meta.lanEnabled && meta.lanInstallLink);
+        $('btnLan').classList.toggle('lan-ready', lanReady);
+        if (lanReady) {
           $('lanDescription').innerHTML = 'On the same Wi-Fi, open SparkBuild on your phone → <strong>My Apps → + → Scan QR Code</strong> to install directly.';
         } else {
           $('lanDescription').textContent = 'Server is bound to localhost only (--local). Restart without --local to generate a Wi-Fi QR code for your phone.';
@@ -1679,9 +1773,13 @@
         window.location.href = '/__sparkbuild__/bundle.zip?download=1';
       };
 
-      $('btnLan').onclick = function () { $('lanModal').classList.add('open'); };
-      $('btnCloseLan').onclick = function () { $('lanModal').classList.remove('open'); };
-      $('lanModal').onclick = function (e) { if (e.target === $('lanModal')) $('lanModal').classList.remove('open'); };
+      function setLanModalOpen(open) {
+        $('lanModal').classList.toggle('open', open);
+        $('btnLan').classList.toggle('open', open);
+      }
+      $('btnLan').onclick = function () { setLanModalOpen(true); };
+      $('btnCloseLan').onclick = function () { setLanModalOpen(false); };
+      $('lanModal').onclick = function (e) { if (e.target === $('lanModal')) setLanModalOpen(false); };
       $('btnCopyLanUrl').onclick = function () { copyText($('lanBrowserUrl').value, 'Mobile URL copied!'); };
       $('btnCopyNativeUrl').onclick = function () { copyText($('lanNativeUrl').value, 'Install link copied!'); };
 
