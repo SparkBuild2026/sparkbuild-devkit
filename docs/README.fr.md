@@ -10,9 +10,9 @@ Spécification universelle, référence Pocket SDK et outil d'empaquetage ZIP sa
 
 Envoyez ce message à votre assistant IA :
 
-> Lis `https://github.com/SparkBuild2026/sparkbuild-devkit` et configure l'environnement de développement de mini-apps SparkBuild selon ton environnement d'exécution actuel. Une fois la configuration terminée, indique-moi comment l'utiliser ensuite.
+> Configure l'environnement de développement de mini-apps SparkBuild pour ton environnement d'exécution actuel à partir de `https://github.com/SparkBuild2026/sparkbuild-devkit.git`. Une fois la configuration terminée, indique-moi comment l'utiliser ensuite.
 
-Une fois configurée, l'IA vous expliquera comment créer des mini-apps et générer des archives `.zip`.
+Une fois configurée, l'IA vous expliquera comment créer des mini-apps, ouvrir l'aperçu local (avec installation par QR Wi-Fi) et générer des archives `.zip`.
 
 ## Importer dans SparkBuild
 

@@ -10,9 +10,9 @@
 
 お使いの AI アシスタントに次のメッセージを送ってください：
 
-> `https://github.com/SparkBuild2026/sparkbuild-devkit` を読み、現在の実行環境に合わせて SparkBuild ミニアプリの開発環境を設定してください。設定が完了したら、次の使い方を教えてください。
+> `https://github.com/SparkBuild2026/sparkbuild-devkit.git` をもとに、現在の実行環境に合わせて SparkBuild ミニアプリの開発環境を設定してください。設定が完了したら、次の使い方を教えてください。
 
-設定が完了すると、AI からミニアプリの作成方法と `.zip` の書き出し手順が案内されます。
+設定が完了すると、AI からミニアプリの作成方法、ローカルプレビュー（同一Wi-FiのQR導入対応）、`.zip` の書き出し手順が案内されます。
 
 ## SparkBuild への読み込み
 

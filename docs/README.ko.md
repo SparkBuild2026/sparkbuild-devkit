@@ -10,9 +10,9 @@
 
 사용 중인 AI 어시스턴트에 아래 문장을 그대로 보내세요:
 
-> `https://github.com/SparkBuild2026/sparkbuild-devkit` 을 읽고 현재 실행 환경에 맞게 SparkBuild 미니앱 개발 환경을 구성해 주세요. 설정이 끝나면 앞으로 어떻게 사용하면 되는지 알려 주세요.
+> `https://github.com/SparkBuild2026/sparkbuild-devkit.git` 을 기반으로 현재 실행 환경에 맞게 SparkBuild 미니앱 개발 환경을 구성해 주세요. 설정이 끝나면 앞으로 어떻게 사용하면 되는지 알려 주세요.
 
-설정이 완료되면 AI가 미니앱 생성 및 `.zip` 패키징 사용 방법을 안내해 줍니다.
+설정이 완료되면 AI가 미니앱 생성, 로컬 미리보기(Wi-Fi QR 설치 지원) 및 `.zip` 패키징 사용 방법을 안내해 줍니다.
 
 ## SparkBuild로 가져오기
 

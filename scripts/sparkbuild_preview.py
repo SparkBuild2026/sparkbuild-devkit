@@ -14,7 +14,7 @@ Serves a SparkBuild mini-app project with:
     native SparkBuild mobile live-preview integration.
 
 Usage:
-  python3 scripts/sparkbuild_preview.py <project_dir> [--port 4173] [--lan] [--open]
+  python3 scripts/sparkbuild_preview.py <project_dir> [--port 4173] [--lan] [--open] [--background]
 """
 
 from __future__ import annotations
@@ -34,9 +34,12 @@ import socket
 import socketserver
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import uuid
 import webbrowser
 from datetime import datetime, timezone
@@ -549,6 +552,10 @@ class DevMediaStore:
             return self._items.pop(media_id, None) is not None
 
 
+def compute_project_id(project_dir: Path) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"sparkbuild-preview://{project_dir.resolve().as_posix()}"))
+
+
 class PreviewState:
     def __init__(
         self,
@@ -560,7 +567,7 @@ class PreviewState:
         log_file: Optional[Path] = None,
     ) -> None:
         self.project_dir = project_dir.resolve()
-        self.project_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"sparkbuild-preview://{self.project_dir.as_posix()}"))
+        self.project_id = compute_project_id(self.project_dir)
         self.catalogue = sp.find_lucide_catalogue(lucide_json)
         self.lan_enabled = lan_enabled
         self.lan_ip = (lan_ip or detect_lan_ip()) if lan_enabled else None
@@ -1232,6 +1239,257 @@ def stop_preview_server(server: SparkBuildPreviewServer) -> None:
     server.server_close()
 
 
+def preview_state_path(project_id: str) -> Path:
+    return Path(tempfile.gettempdir()) / f"sparkbuild-preview-{project_id[:12]}.json"
+
+
+def _write_json_atomic(path: Path, payload: Dict[str, Any]) -> None:
+    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _remove_state_file_if_owned(path: Path, pid: int) -> None:
+    try:
+        if not path.is_file():
+            return
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and data.get("pid") == pid:
+            path.unlink(missing_ok=True)
+    except OSError:
+        pass
+    except ValueError:
+        pass
+
+
+def _fetch_local_meta(port: int, timeout: float = 0.6) -> Optional[Dict[str, Any]]:
+    url = f"http://127.0.0.1:{port}/__sparkbuild__/meta"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as resp:
+            if resp.status != 200:
+                return None
+            data = json.loads(resp.read().decode("utf-8"))
+            return data if isinstance(data, dict) else None
+    except Exception:
+        return None
+
+
+def probe_running_preview(
+    project_dir: Path,
+    *,
+    want_lan: bool,
+    explicit_port: Optional[int] = None,
+) -> Optional[Dict[str, Any]]:
+    project_id = compute_project_id(project_dir)
+    state_path = preview_state_path(project_id)
+    if not state_path.is_file():
+        return None
+    try:
+        recorded = json.loads(state_path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    if not isinstance(recorded, dict):
+        return None
+    port = recorded.get("port")
+    if not isinstance(port, int) or port <= 0:
+        return None
+    if explicit_port is not None and explicit_port != port:
+        return None
+
+    meta = _fetch_local_meta(port)
+    if not meta or meta.get("projectId") != project_id:
+        return None
+    if not want_lan and meta.get("lanEnabled"):
+        return None
+    if want_lan and not meta.get("lanEnabled") and detect_lan_ip():
+        return None
+    return {
+        "pid": recorded.get("pid"),
+        "port": port,
+        "workbenchUrl": f"http://127.0.0.1:{port}/",
+        "serverLog": recorded.get("serverLog"),
+        "meta": meta,
+    }
+
+
+def _print_background_summary(
+    *,
+    project_dir: Path,
+    workbench_url: str,
+    meta: Dict[str, Any],
+    pid: Optional[int],
+    server_log: Optional[str],
+    reused: bool,
+) -> None:
+    app_name = str(meta.get("appName") or "Mini App")
+    status_note = "already running, auto-reloading" if reused else "background"
+    pid_note = f", PID {pid}" if pid else ""
+    validation = meta.get("validation") if isinstance(meta.get("validation"), dict) else {}
+    errors = validation.get("errors") if isinstance(validation.get("errors"), list) else []
+    warnings = validation.get("warnings") if isinstance(validation.get("warnings"), list) else []
+    file_count = int(meta.get("fileCount") or 0)
+
+    print("")
+    print(f"  ✦ SparkBuild Live Preview — {app_name} ({status_note}{pid_note})")
+    print(f"    Project:     {project_dir}")
+    print(f"    Workbench:   {workbench_url}")
+    if meta.get("lanEnabled") and meta.get("lanInstallLink"):
+        print(f"    Install QR:  {meta['lanInstallLink']}")
+    if errors:
+        print(f"    Validation:  FAILED ({len(errors)} error(s), {len(warnings)} warning(s))")
+    else:
+        print(f"    Validation:  OK ({file_count} files, {len(warnings)} warning(s))")
+    if server_log:
+        print(f"    Server log:  {server_log}")
+    if pid and os.name != "nt":
+        print(f"    Stop:        kill {pid}")
+    print("", flush=True)
+
+
+def launch_background_preview(
+    args: argparse.Namespace,
+    project_dir: Path,
+    *,
+    explicit_port: bool,
+    use_lan: bool,
+) -> int:
+    existing = probe_running_preview(
+        project_dir,
+        want_lan=use_lan,
+        explicit_port=args.port if explicit_port else None,
+    )
+    if existing is not None:
+        _print_background_summary(
+            project_dir=project_dir,
+            workbench_url=existing["workbenchUrl"],
+            meta=existing["meta"],
+            pid=existing.get("pid"),
+            server_log=existing.get("serverLog"),
+            reused=True,
+        )
+        if args.open_browser:
+            webbrowser.open(existing["workbenchUrl"])
+        return 0
+
+    project_id = compute_project_id(project_dir)
+    ready_file = Path(tempfile.gettempdir()) / f"sparkbuild-preview-ready-{project_id[:12]}-{os.getpid()}-{secrets.token_hex(4)}.json"
+    server_log = Path(tempfile.gettempdir()) / f"sparkbuild-preview-{project_id[:12]}.log"
+
+    cmd: List[str] = [
+        sys.executable,
+        str(Path(__file__).resolve()),
+        str(project_dir),
+        "--poll-interval",
+        str(args.poll_interval),
+        "--ready-file",
+        str(ready_file),
+    ]
+    if explicit_port:
+        cmd.extend(["--port", str(args.port)])
+    if args.local:
+        cmd.append("--local")
+    if args.lan:
+        cmd.append("--lan")
+    if args.host:
+        cmd.extend(["--host", args.host])
+    if args.lan_ip:
+        cmd.extend(["--lan-ip", args.lan_ip])
+    if args.lucide_json:
+        cmd.extend(["--lucide-json", args.lucide_json])
+    if args.token:
+        cmd.extend(["--token", args.token])
+    if args.log_file:
+        cmd.extend(["--log-file", args.log_file])
+
+    popen_kwargs: Dict[str, Any] = {}
+    if os.name == "nt":
+        popen_kwargs["creationflags"] = (
+            getattr(subprocess, "DETACHED_PROCESS", 0)
+            | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        )
+    else:
+        popen_kwargs["start_new_session"] = True
+        popen_kwargs["close_fds"] = True
+
+    with server_log.open("wb") as log_fh:
+        proc = subprocess.Popen(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            stdout=log_fh,
+            stderr=subprocess.STDOUT,
+            **popen_kwargs,
+        )
+
+    ready_data: Optional[Dict[str, Any]] = None
+    deadline = time.monotonic() + 10.0
+    try:
+        while time.monotonic() < deadline:
+            if ready_file.is_file():
+                try:
+                    parsed = json.loads(ready_file.read_text(encoding="utf-8"))
+                    if isinstance(parsed, dict) and parsed.get("port"):
+                        ready_data = parsed
+                        break
+                except Exception:
+                    pass
+            if proc.poll() is not None:
+                break
+            time.sleep(0.05)
+    finally:
+        ready_file.unlink(missing_ok=True)
+
+    if ready_data is None:
+        print("ERROR: SparkBuild preview server failed to start in background.", file=sys.stderr)
+        if server_log.is_file():
+            tail = server_log.read_text(encoding="utf-8", errors="replace").strip()
+            if tail:
+                print(tail[-2000:], file=sys.stderr)
+        return 1
+
+    port = int(ready_data["port"])
+    workbench_url = str(ready_data.get("workbenchUrl") or f"http://127.0.0.1:{port}/")
+    meta: Optional[Dict[str, Any]] = None
+    verify_deadline = time.monotonic() + 2.0
+    while time.monotonic() < verify_deadline:
+        meta = _fetch_local_meta(port, timeout=0.5)
+        if meta is not None:
+            break
+        time.sleep(0.05)
+
+    if meta is None:
+        print(f"ERROR: Preview server bound port {port} but did not respond on {workbench_url}.", file=sys.stderr)
+        return 1
+
+    # Record serverLog path alongside the child's state file for diagnostics.
+    state_path = preview_state_path(project_id)
+    try:
+        _write_json_atomic(
+            state_path,
+            {
+                "pid": ready_data.get("pid") or proc.pid,
+                "port": port,
+                "workbenchUrl": workbench_url,
+                "projectDir": str(project_dir),
+                "projectId": project_id,
+                "serverLog": str(server_log),
+            },
+        )
+    except OSError:
+        pass
+
+    _print_background_summary(
+        project_dir=project_dir,
+        workbench_url=workbench_url,
+        meta=meta,
+        pid=int(ready_data.get("pid") or proc.pid),
+        server_log=str(server_log),
+        reused=False,
+    )
+    if args.open_browser:
+        webbrowser.open(workbench_url)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sparkbuild_preview.py",
@@ -1244,24 +1502,34 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--local", action="store_true", help="Bind 127.0.0.1 only (disable LAN QR install).")
     parser.add_argument("--lan-ip", help="Override the advertised LAN IP address.")
     parser.add_argument("--open", dest="open_browser", action="store_true", help="Open the preview workbench in your default browser.")
+    parser.add_argument(
+        "--background",
+        action="store_true",
+        help="Start (or reuse) the preview server detached in the background, print the active Workbench URL, and exit immediately.",
+    )
     parser.add_argument("--lucide-json", help="Path to PocketLucideIcons-v0.525.0.json.")
     parser.add_argument("--token", help="Custom short token for pre-wired LAN dev endpoints.")
     parser.add_argument("--log-file", help="Optional JSONL file path to mirror live browser console/runtime errors.")
     parser.add_argument("--poll-interval", type=float, default=0.35, help="File watcher poll interval in seconds (default: 0.35).")
+    parser.add_argument("--ready-file", help=argparse.SUPPRESS)
     return parser
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    raw_argv = list(argv) if argv is not None else sys.argv[1:]
+    args = parser.parse_args(raw_argv)
 
     project_dir = Path(args.dir).resolve()
     if not project_dir.is_dir():
         print(f"ERROR: project directory not found: {project_dir}", file=sys.stderr)
         return 1
 
-    explicit_port = "--port" in (argv if argv is not None else sys.argv[1:])
+    explicit_port = any(tok == "--port" or tok.startswith("--port=") for tok in raw_argv)
     use_lan = (not args.local) and (args.lan or args.host in (None, "0.0.0.0"))
+    if args.background:
+        return launch_background_preview(args, project_dir, explicit_port=explicit_port, use_lan=use_lan)
+
     bind_host = "127.0.0.1" if args.local else (args.host or "0.0.0.0")
     server, _ = start_preview_server(
         project_dir=project_dir,
@@ -1279,6 +1547,23 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     state = server.state
     local_url = f"http://127.0.0.1:{state.port}/"
     meta = state.meta_payload()
+    state_path = preview_state_path(state.project_id)
+    startup_info = {
+        "pid": os.getpid(),
+        "port": state.port,
+        "workbenchUrl": local_url,
+        "projectDir": str(project_dir),
+        "projectId": state.project_id,
+    }
+    try:
+        _write_json_atomic(state_path, startup_info)
+    except OSError:
+        pass
+    if args.ready_file:
+        try:
+            _write_json_atomic(Path(args.ready_file), startup_info)
+        except OSError:
+            pass
 
     print("")
     print(f"  ✦ SparkBuild Live Preview — {state.app_name}")
@@ -1315,6 +1600,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     try:
         server.serve_forever(poll_interval=0.25)
     finally:
+        _remove_state_file_if_owned(state_path, os.getpid())
         server.stop_event.set()
         server.state.close_all_subscribers()
         server.server_close()

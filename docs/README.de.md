@@ -10,9 +10,9 @@ Plattformunabhängige Spezifikation, Pocket-SDK-Referenz und abhängigkeitsfreie
 
 Sende diese Nachricht an deinen KI-Assistenten:
 
-> Lies `https://github.com/SparkBuild2026/sparkbuild-devkit` und richte die SparkBuild-Mini-App-Entwicklungsumgebung für deine aktuelle Laufzeitumgebung ein. Sobald die Einrichtung abgeschlossen ist, erkläre mir, wie ich sie als Nächstes nutzen kann.
+> Richte die SparkBuild-Mini-App-Entwicklungsumgebung für deine aktuelle Laufzeitumgebung anhand von `https://github.com/SparkBuild2026/sparkbuild-devkit.git` ein. Sobald die Einrichtung abgeschlossen ist, erkläre mir, wie ich sie als Nächstes nutzen kann.
 
-Nach Abschluss der Einrichtung erklärt dir die KI, wie du Mini-Apps erstellst und als `.zip` exportierst.
+Nach Abschluss der Einrichtung erklärt dir die KI, wie du Mini-Apps erstellst, lokal mit WLAN-QR-Installation in der Vorschau testest und als `.zip` exportierst.
 
 ## In SparkBuild importieren
 

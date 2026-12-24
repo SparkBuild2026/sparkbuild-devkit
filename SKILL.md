@@ -1,6 +1,6 @@
 ---
 name: sparkbuild-miniapp
-description: Build, validate, and package SparkBuild mini-apps as directly importable .zip archives for SparkBuild on iOS and Android. Use whenever the user asks to configure SparkBuild development, or to create, edit, adapt, validate, or package a SparkBuild mini-app.
+description: Build, validate, live-preview, and package SparkBuild mini-apps as directly importable .zip archives for SparkBuild on iOS and Android. Use whenever the user asks to configure SparkBuild development, or to create, edit, adapt, validate, preview, or package a SparkBuild mini-app.
 ---
 
 # SparkBuild Mini-App Development Skill
@@ -23,15 +23,7 @@ Follow this exact loop every time:
    - Do **not** introduce npm, bundlers, TypeScript compilation, or ES modules.
    - Do **not** create `pocket-runtime/` or `pocket.info.json` (both are host-reserved).
 
-3. **Live-preview & LAN QR install while iterating (local desktop environments, optional but recommended)**
-   - Run the zero-dependency live-reload preview workbench whenever iterating on UI, layout, safe areas, or `Pocket.*` interactions locally:
-     ```bash
-     python3 scripts/sparkbuild_preview.py <project_dir> --open
-     # LAN QR direct install into SparkBuild is enabled by default; pass --local to bind localhost only
-     ```
-   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), previews inside official iPhone / Android / iPad bezels and Desktop layout, runs live validation, prompts you to test on a real phone whenever a native capability is invoked (no mocks), exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors, and displays a Wi-Fi QR code that installs directly into SparkBuild on iOS & Android via **My Apps → `+` → Scan QR Code**.
-
-4. **Validate & package with `sparkbuild_pack.py` (mandatory)**
+3. **Validate & package with `sparkbuild_pack.py` (mandatory)**
    - Always run the bundled validator/packager before delivering:
      ```bash
      python3 scripts/sparkbuild_pack.py pack <project_dir> -o <AppName>.zip
@@ -43,9 +35,18 @@ Follow this exact loop every time:
      - produces a strict-parser-compatible `.zip` ready to import into SparkBuild.
    - If `sparkbuild_pack.py` exits non-zero, **fix every reported issue and re-run until exit code 0**. Never deliver an unvalidated `.zip`.
 
-5. **Deliver clearly**
-   - Provide the generated `.zip` file path (or download link in sandboxed chats).
-   - Summarize what the mini-app does, any native permissions it will request on device, and remind the user they can import the `.zip` in SparkBuild via **My Apps → + → Import Project → Choose ZIP** (localized to the user's language).
+4. **Start the local live-preview workbench (MANDATORY in local desktop environments — on EVERY create or edit)**
+   - **Never wait for the user to ask for a preview.** Most users do not know the local preview workbench exists unless you proactively start it and share the link after every build or edit.
+   - Always launch (or reuse) the zero-dependency live-reload preview server in the background:
+     ```bash
+     python3 scripts/sparkbuild_preview.py <project_dir> --background
+     ```
+   - `--background` starts the preview server detached (or reuses the already-running server for the same `<project_dir>`), verifies it is accepting requests, prints the active `Workbench` URL (e.g. `http://127.0.0.1:4173/`), and exits immediately without blocking. (If your agent runtime kills detached child processes at the end of a shell call, run `python3 scripts/sparkbuild_preview.py <project_dir>` via your runtime's native background/daemon task tool instead.)
+   - `sparkbuild_preview.py` injects the official SparkBuild browser runtime (`Pocket.data` IndexedDB + `Pocket` SDK) and on-the-fly official Lucide SVGs **in memory without modifying source files**, auto-reloads on save (CSS hot-swap or full reload), previews inside official iPhone / Android / iPad bezels and Desktop layout, runs live validation, prompts you to test on a real phone whenever a native capability is invoked (no mocks), exposes `GET /__sparkbuild__/logs` (or `--log-file`) for debugging runtime errors, and displays a Wi-Fi QR code (enabled by default; pass `--local` for localhost only) that installs directly into SparkBuild on iOS & Android via **My Apps → `+` → Scan QR Code**.
+
+5. **Deliver clearly (ALWAYS include the local preview link in local desktop environments)**
+   - **Always prominently provide the clickable local preview URL** (e.g. `http://127.0.0.1:4173/`) printed by `sparkbuild_preview.py` right in your reply on every create or edit, and tell the user they can open it to preview on desktop and scan the Wi-Fi QR code in SparkBuild (**My Apps → `+` → Scan QR Code**) to install directly on their phone.
+   - Also provide the generated `.zip` file path (or download link in sandboxed chats), summarize what the mini-app does and any native permissions it will request on device, and note the fallback ZIP import flow (**My Apps → `+` → Import Project → Choose ZIP**, localized to the user's language).
 
 ---
 

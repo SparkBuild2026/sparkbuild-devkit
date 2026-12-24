@@ -7,7 +7,7 @@ Always reply in the user's language.
 
 ## 1. Self-Onboarding Protocol (When Given This Repository Link)
 
-If a user shared `https://github.com/SparkBuild2026/sparkbuild-devkit` and asked you to configure the SparkBuild mini-app development environment, determine your own runtime capabilities and follow the matching path below. **When the user asks only to set up the environment, complete setup first — do not invent a sample mini-app unless asked — and then clearly explain to the user how to use it next.**
+If a user shared `https://github.com/SparkBuild2026/sparkbuild-devkit.git` (or `https://github.com/SparkBuild2026/sparkbuild-devkit`) and asked you to configure the SparkBuild mini-app development environment, determine your own runtime capabilities and follow the matching path below. **When the user asks only to set up the environment, complete setup first — do not invent a sample mini-app unless asked — and then clearly explain to the user how to use it next.**
 
 ### Path A — You have local shell & filesystem access (coding agent / IDE / CLI)
 This repository root **is itself a standard Agent Skill** (`SKILL.md` + `references/` + `scripts/` + `assets/` + `templates/`).
@@ -41,7 +41,9 @@ This repository root **is itself a standard Agent Skill** (`SKILL.md` + `referen
 Once configuration is complete, give the user a short, friendly guide in their language covering:
 1. **Setup status**: Confirm that SparkBuild mini-app development is ready (and where it was installed, or any one-time file attachment step if required by a restricted sandbox).
 2. **How to create or edit a mini-app**: Tell them they can simply describe any mini-app idea in plain language (e.g. a tracker, calculator, checklist, photo journal, flashcard tool) and ask you to build or modify it for SparkBuild.
-3. **How they will receive & import it**: Explain that you will validate and package the project into a `.zip` file, and they can send that `.zip` to their phone and import it in SparkBuild via **My Apps → `+` → Import Project → Choose ZIP** (translate the menu names naturally into the user's language, e.g. 简体中文：`我的程序 → + → 导入工程 → 选择 ZIP`).
+3. **How they will preview & import it**:
+   - In local desktop environments (Path A): explain that **every time** you finish creating or updating a mini-app, you will automatically launch the local live-preview workbench and share a clickable preview link (where they can preview in phone/tablet/desktop frames and scan the Wi-Fi QR code in SparkBuild via **My Apps → `+` → Scan QR Code** to install directly), and also package a validated `.zip` file for fallback import via **My Apps → `+` → Import Project → Choose ZIP** (translate menu names naturally into the user's language, e.g. 简体中文：`我的程序 → + → 扫码导入` / `我的程序 → + → 导入工程 → 选择 ZIP`).
+   - In cloud or text-only environments (Path B / Path C): explain that you will validate and package (or prepare) a `.zip` file that they can send to their phone and import via **My Apps → `+` → Import Project → Choose ZIP**.
 
 ---
 
@@ -56,25 +58,30 @@ Once configuration is complete, give the user a short, friendly guide in their l
 
 ---
 
-## 4. Build & Package Workflow
+## 4. Build, Preview & Package Workflow
 
 1. **Check APIs first**: Read `pocket-basics` plus only the specific Pocket SDK modules your mini-app needs.
 2. **Author plain static web files** in a clean project directory (no npm, no bundlers, no build step):
    - Small tools: single `index.html` + `pocket.json`.
    - Larger apps (~500+ lines): split into ordinary relative files (`index.html`, `styles.css`, `app.js`, `data/schema.json`).
-3. **Live-preview & LAN QR install during local iteration (Path A, optional)**:
-   ```bash
-   python3 scripts/sparkbuild_preview.py <project_dir> --open
-   # LAN Wi-Fi QR install into SparkBuild is enabled by default (pass --local for localhost only)
-   ```
-   - Source files stay untouched; edits auto-reload in the workbench with official iPhone/Android/iPad bezels, live validation, and real-device prompts whenever a native phone API is invoked. Scan the QR code in SparkBuild (**My Apps → `+` → Scan QR Code**) to install directly over Wi-Fi. Runtime errors can be inspected at `GET /__sparkbuild__/logs` or mirrored with `--log-file`.
-4. **Validate & package with `sparkbuild_pack.py`** (whenever Python execution is available):
+3. **Validate & package with `sparkbuild_pack.py` (mandatory whenever Python execution is available)**:
    ```bash
    python3 scripts/sparkbuild_pack.py pack <project_dir> -o <AppName>.zip
    ```
    - Fix every reported error and re-run until `sparkbuild_pack.py` prints `PACK OK` (exit code `0`).
    - Never deliver an unvalidated `.zip`.
-5. **Deliver**: Return the `.zip` path or download link, briefly summarize what the mini-app does and any device permissions it requests, and remind the user how to import it into SparkBuild.
+4. **Start local live-preview & obtain the preview link (MANDATORY in Path A local environments — on EVERY create or edit)**:
+   - **Never wait for the user to ask for a preview** — most users do not know the local preview workbench exists unless you proactively launch it and hand them the link.
+   - After creating or updating a mini-app, always run:
+     ```bash
+     python3 scripts/sparkbuild_preview.py <project_dir> --background
+     ```
+     - `--background` starts (or safely reuses) the live-reload server detached, verifies it is listening, prints the active `Workbench` URL (e.g. `http://127.0.0.1:4173/`), and exits immediately without blocking your shell tool.
+     - If your agent runtime terminates detached child processes when a command ends, start `python3 scripts/sparkbuild_preview.py <project_dir>` with your runtime's native background/daemon task runner instead and capture the printed `Workbench` URL.
+     - LAN Wi-Fi QR direct install into SparkBuild is enabled by default (pass `--local` only for localhost-only). Source files stay untouched; edits auto-reload in the workbench with official iPhone/Android/iPad bezels, live validation, and real-device prompts whenever a native phone API is invoked. Runtime errors can be inspected at `GET /__sparkbuild__/logs` or mirrored with `--log-file`.
+5. **Deliver (ALWAYS include the local preview link in Path A)**:
+   - **In Path A local environments, ALWAYS include the clickable local preview link** (e.g. `http://127.0.0.1:4173/`) prominently in your response after every create or edit, and briefly tell the user they can open it in their browser to preview the mini-app and scan its Wi-Fi QR code in SparkBuild (**My Apps → `+` → Scan QR Code**) to install directly on their phone.
+   - Also return the validated `.zip` path (or download link), briefly summarize what the mini-app does and any device permissions it requests, and mention the fallback ZIP import path (**My Apps → `+` → Import Project → Choose ZIP**).
 
 ---
 

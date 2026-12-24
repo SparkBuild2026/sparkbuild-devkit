@@ -10,9 +10,9 @@ Universal specification, Pocket SDK reference, and zero-dependency ZIP packager 
 
 Send this message to your AI assistant:
 
-> Read `https://github.com/SparkBuild2026/sparkbuild-devkit` and configure the SparkBuild mini-app development environment for your current runtime. Once setup is complete, tell me how to use it next.
+> Configure the SparkBuild mini-app development environment for your current runtime using `https://github.com/SparkBuild2026/sparkbuild-devkit.git`. Once setup is complete, tell me how to use it next.
 
-After setup finishes, your AI will tell you how to start building mini-apps and exporting `.zip` packages.
+After setup finishes, your AI will tell you how to start building mini-apps, previewing them locally (with Wi-Fi QR install), and exporting `.zip` packages.
 
 ## Import into SparkBuild
 

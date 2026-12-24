@@ -10,9 +10,9 @@
 
 把下面這句話傳給你正在使用的 AI：
 
-> 請先閱讀 `https://github.com/SparkBuild2026/sparkbuild-devkit`，根據你的執行環境完成 SparkBuild 小程式開發環境設定，完成後告訴我接下來怎麼使用。
+> 請根據 `https://github.com/SparkBuild2026/sparkbuild-devkit.git` 為你的目前執行環境設定 SparkBuild 小程式開發環境，完成後告訴我接下來怎麼使用。
 
-設定完成後，AI 會告訴你接下來如何用它製作小程式並打包 `.zip`。
+設定完成後，AI 會告訴你接下來如何用它製作小程式、開啟本機預覽（支援區網掃碼直裝）與打包 `.zip`。
 
 ## 匯入到 SparkBuild
 

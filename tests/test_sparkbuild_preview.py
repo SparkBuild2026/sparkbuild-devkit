@@ -14,6 +14,10 @@ from __future__ import annotations
 import base64
 import http.client
 import json
+import os
+import re
+import signal
+import subprocess
 import sys
 import tempfile
 import threading
@@ -362,6 +366,60 @@ class SparkBuildPreviewTests(unittest.TestCase):
             finally:
                 spv.stop_preview_server(server)
                 server_thread.join(timeout=3.0)
+
+    def test_background_mode_starts_and_reuses_server(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project_dir = Path(tmp) / "bg-demo"
+            sp.scaffold_project(project_dir, "BG Demo", "Background preview test", "minimal")
+            script = str(SCRIPTS_DIR / "sparkbuild_preview.py")
+            pid = None
+            try:
+                first = subprocess.run(
+                    [sys.executable, script, str(project_dir), "--local", "--background"],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+                self.assertEqual(first.returncode, 0, first.stdout + "\n" + first.stderr)
+                url_match = re.search(r"Workbench:\s+(http://127\.0\.0\.1:\d+/)", first.stdout)
+                pid_match = re.search(r"PID\s+(\d+)", first.stdout)
+                self.assertIsNotNone(url_match, first.stdout)
+                self.assertIsNotNone(pid_match, first.stdout)
+                url = url_match.group(1)
+                pid = int(pid_match.group(1))
+
+                with urllib.request.urlopen(f"{url}__sparkbuild__/meta", timeout=3) as resp:
+                    meta = json.loads(resp.read().decode("utf-8"))
+                    self.assertEqual(meta["appName"], "BG Demo")
+
+                # Re-running --background on the same project should reuse the existing server
+                second = subprocess.run(
+                    [sys.executable, script, str(project_dir), "--local", "--background"],
+                    capture_output=True,
+                    text=True,
+                    timeout=15,
+                    check=False,
+                )
+                self.assertEqual(second.returncode, 0, second.stdout + "\n" + second.stderr)
+                self.assertIn("already running", second.stdout)
+                self.assertIn(url, second.stdout)
+                self.assertIn(f"PID {pid}", second.stdout)
+            finally:
+                if pid:
+                    try:
+                        os.kill(pid, signal.SIGTERM)
+                    except OSError:
+                        pass
+                    deadline = time.monotonic() + 3.0
+                    while time.monotonic() < deadline:
+                        try:
+                            os.kill(pid, 0)
+                            time.sleep(0.05)
+                        except OSError:
+                            break
+                state_file = spv.preview_state_path(spv.compute_project_id(project_dir))
+                state_file.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
